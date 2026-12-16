@@ -6,6 +6,10 @@
     [data-live-bar]   03 · barra móvil inferior      (.mobile-cta)
   All three read the same resolved state, so a cancelled or expired session
   disappears from the three at once. Data: /assets/live/voss-live-data.js.
+  Optional, per element (home only today): data-live-brand="ONE BOARD" and
+  data-live-descriptor="POKER ROOM" replace the generic "MESA PRESENCIAL"
+  label; data-details-label relabels the card's details action. Without
+  these attributes the output is exactly the previous one.
 */
 (() => {
   "use strict";
@@ -111,17 +115,24 @@
     };
   }
 
+  const brandOf = (el) => (el.dataset.liveBrand
+    ? { name: up(el.dataset.liveBrand), line: up([el.dataset.liveBrand, el.dataset.liveDescriptor].filter(Boolean).join(" · ")) }
+    : null);
+
   /* ---------- 01 · Card ---------- */
   function renderCard(el, st) {
     const action = { ...st.action };
+    const brand = brandOf(el);
     if (action.kind === "details" && el.dataset.detailsHref) action.href = el.dataset.detailsHref;
+    if (action.kind === "details" && el.dataset.detailsLabel) action.label = up(el.dataset.detailsLabel);
     const minima = st.games.filter((g) => g.minimum);
-    const tags = st.games.length ? st.games.map((g) => g.modality) : ["MESA PRESENCIAL"];
+    const tags = st.games.length ? st.games.map((g) => g.modality) : [brand ? brand.name : "MESA PRESENCIAL"];
+    const label = brand && st.kind === "none" ? "PRÓXIMA SESIÓN" : st.label;
     el.dataset.state = st.kind;
     el.innerHTML = `
       <div class="panel-top">
-        <span class="panel-live"><i class="pulse-dot" aria-hidden="true"></i>${esc(st.label)}</span>
-        <span>01 / PRESENCIAL</span>
+        <span class="panel-live"><i class="pulse-dot" aria-hidden="true"></i>${esc(label)}</span>
+        <span>01 / ${brand ? esc(brand.name) : "PRESENCIAL"}</span>
       </div>
       <strong class="panel-date">${esc(st.dateLabel)}</strong>
       <div class="panel-time${st.time ? "" : " panel-time--tbc"}">
@@ -138,11 +149,14 @@
   }
 
   /* ---------- 02 · Strip ---------- */
-  function stripItems(st) {
+  function stripItems(st, brand) {
+    const mesa = brand ? brand.line : "MESA PRESENCIAL";
     if (st.kind === "none") {
-      return [["VOSS POKER"], ["TODOS LOS VIERNES"], ["MESA PRESENCIAL"], ["LIMA · PERÚ"]];
+      return brand
+        ? [["VOSS POKER"], [mesa], ["TODOS LOS VIERNES"], ["LIMA · PERÚ"]]
+        : [["VOSS POKER"], ["TODOS LOS VIERNES"], ["MESA PRESENCIAL"], ["LIMA · PERÚ"]];
     }
-    const items = [["VOSS POKER"], [st.dateLabel.replace(/\.$/, ""), st.time ? `${st.time} LIMA` : "PÓKER EN VIVO"], ["MESA PRESENCIAL"]];
+    const items = [["VOSS POKER"], [st.dateLabel.replace(/\.$/, ""), st.time ? `${st.time} LIMA` : "PÓKER EN VIVO"], [mesa]];
     if (st.games.length) items.push([st.games.map((g) => g.modality).join(" + ")]);
     st.games.filter((g) => g.minimum).forEach((g) => items.push([`MÍN. ${g.modality}`, g.minimum]));
     const district = st.facts.find(([k]) => k === "Distrito");
@@ -152,7 +166,7 @@
   }
 
   function renderStrip(el, st) {
-    const items = stripItems(st);
+    const items = stripItems(st, brandOf(el));
     const group = items.map(([a, b]) => `<span>${esc(a)}${b ? ` · <b>${esc(b)}</b>` : ""}</span><i>✦</i>`).join("");
     const track = el.querySelector(".announcement-track");
     const sr = el.querySelector("[data-live-strip-text]");
@@ -183,7 +197,8 @@
     const line1 = st.kind === "none"
       ? "VIERNES EN LIMA · PÓKER EN VIVO"
       : [st.dateLabel, st.time ? `${st.time} LIMA` : "PÓKER EN VIVO", minima.length === 1 ? `MÍN. ${minima[0].minimum} ${minima[0].modality}` : ""].filter(Boolean).join(" · ");
-    const line2 = st.games.length ? st.games.map((g) => g.modality).join(" + ") : "MESA PRESENCIAL";
+    const brand = brandOf(el);
+    const line2 = st.games.length ? st.games.map((g) => g.modality).join(" + ") : (brand ? brand.line : "MESA PRESENCIAL");
     el.dataset.state = st.kind;
     el.dataset.actionKind = action.kind;
     el.innerHTML = `

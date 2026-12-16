@@ -1,11 +1,12 @@
 /*
-  VOSS Extreme 6.0 · The Signature Experience — hero controller (home only).
+  VOSS Extreme 6.1 · ONE BOARD — hero controller (home only).
   Owns everything that touches the page: the bridge towards #directorio,
   deep-anchor entry, input (scroll, pointer, visibility, reduced motion) and
   the choice of host for the 3D set (set.js):
     1. set-worker.js with OffscreenCanvas → WebGL off the main thread;
     2. the main thread, where WebGL in workers is not available;
-    3. the static still (signature-fallback.webp) without a hardware GPU.
+    3. the static still (oneboard/still-*.webp) without a hardware GPU.
+  The set reports where the lamp ring is on screen; the bridge uses it.
   Decorative only: the canvas is aria-hidden + pointer-events:none, and any
   failure leaves the still image in place without blocking the page.
   QA: ?sig-main forces host 2; window.__vossSig.at(ms) / .render() replay the intro.
@@ -13,7 +14,8 @@
 const hero = document.querySelector("body.home .live-hero");
 const stage = hero && hero.querySelector(".sig-stage");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const SEEN = "voss-sig-intro-v6";
+const SEEN = "voss-sig-intro-v61";
+let lampPx = null; // lamp ring on screen, in stage px: {x, y, r, ry} (from the 3D set)
 
 const clip = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => (v = clip(v), v * v * (3 - 2 * v));
@@ -26,8 +28,7 @@ const lerp = (a, b, f) => a + (b - a) * f;
 function initBridge() {
   const dir = document.getElementById("directorio");
   const radar = dir && dir.querySelector(".radar");
-  const img = hero.querySelector(".live-hero__media img");
-  if (!dir || !radar || !img) return () => {};
+  if (!dir || !radar) return () => {};
   const el = document.createElement("div");
   el.className = "sig-bridge";
   el.setAttribute("aria-hidden", "true");
@@ -37,7 +38,6 @@ function initBridge() {
   const ring = el.firstElementChild, dots = [...el.querySelectorAll("i")];
   // deterministic city-light targets in the lower-left of the coast photo
   const targets = dots.map((_, i) => [0.08 + ((i * 37) % 100) / 100 * 0.5, 0.58 + ((i * 53) % 100) / 100 * 0.3]);
-  const LAMP = { x: 1180 / 1774, y: 140 / 887, r: 400 / 1774 }; // ring centre/radius in mesa.webp
   const champ = [231, 200, 140], radarC = [36, 232, 139];
 
   return function bridge() {
@@ -47,12 +47,9 @@ function initBridge() {
     if (reduce.matches) { el.style.opacity = 0; return; }
     const q = clip(1 - d.top / vh); // 0: directory below the fold → 1: at top
     if (q <= 0 || q >= 1) { el.style.opacity = 0; return; }
-    const m = img.getBoundingClientRect();
-    const nw = img.naturalWidth || 1774, nh = img.naturalHeight || 887;
-    const s = Math.max(m.width / nw, m.height / nh);
-    const pos = getComputedStyle(img).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
-    const ox = m.left + (m.width - nw * s) * (pos[0] || .5), oy = m.top + (m.height - nh * s) * (pos[1] || .5);
-    const lx = ox + LAMP.x * nw * s, ly = oy + LAMP.y * nh * s, lr = LAMP.r * nw * s;
+    const m = stage.getBoundingClientRect();
+    const L = lampPx || { x: m.width * .53, y: m.height * .14, r: Math.min(m.width * .2, 300), ry: Math.min(m.width * .2, 300) * .22 };
+    const lx = m.left + L.x, ly = m.top + L.y, lr = Math.max(20, L.r), sq = clip((L.ry || lr * .24) / lr);
     const r = radar.getBoundingClientRect();
     const rx = r.left + r.width / 2, ry = r.top + r.height / 2, rr = r.width / 2;
     const f = smooth(q);
@@ -60,10 +57,10 @@ function initBridge() {
     const col = champ.map((c, i) => Math.round(lerp(c, radarC[i], smooth((q - .25) / .6))));
     // softer on phones, where the ring crosses the band while it travels
     el.style.opacity = Math.min(smooth(q / .18), 1 - smooth((q - .8) / .2)) * (innerWidth <= 940 ? .55 : 1);
-    ring.style.cssText = `width:${rad * 2}px;height:${rad * 2 * lerp(.24, 1, f)}px;transform:translate(${x - rad}px,${y - rad * lerp(.24, 1, f)}px);border-color:rgb(${col});box-shadow:0 0 ${18 + 30 * f}px rgba(${col},.55),inset 0 0 22px rgba(${col},.3)`;
+    ring.style.cssText = `width:${rad * 2}px;height:${rad * 2 * lerp(sq, 1, f)}px;transform:translate(${x - rad}px,${y - rad * lerp(sq, 1, f)}px);border-color:rgb(${col});box-shadow:0 0 ${18 + 30 * f}px rgba(${col},.55),inset 0 0 22px rgba(${col},.3)`;
     dots.forEach((dot, i) => {
       const a = i / N * Math.PI * 2;
-      const sx = lx + Math.cos(a) * lr, sy = ly + Math.sin(a) * lr * .24;
+      const sx = lx + Math.cos(a) * lr, sy = ly + Math.sin(a) * lr * sq;
       const tx = d.left + targets[i][0] * d.width, ty = d.top + targets[i][1] * d.height;
       const g = smooth((q - .1 - (i % 5) * .03) / .75);
       dot.style.transform = `translate(${lerp(sx, tx, g)}px,${lerp(sy, ty, g)}px) scale(${lerp(1.4, .7, g)})`;
@@ -85,8 +82,11 @@ if (location.hash && location.hash !== "#juego-privado") {
 /* ---------------- Boot ---------------- */
 function pageState() {
   const r = stage.getBoundingClientRect();
+  const phone = innerWidth <= 940;
   return { W: r.width, H: r.height, vw: innerWidth, vh: innerHeight, dpr: devicePixelRatio || 1,
-    scrollY, heroH: hero.offsetHeight, reduce: reduce.matches, hidden: document.hidden };
+    scrollY, heroH: hero.offsetHeight, stageTop: 0, exitSpan: phone ? r.height * .9 : hero.offsetHeight,
+    mem: navigator.deviceMemory || 0, cores: navigator.hardwareConcurrency || 0,
+    reduce: reduce.matches, hidden: document.hidden };
 }
 
 function newCanvas() {
@@ -109,6 +109,7 @@ function startWorker(canvas, st, skipIntro, api) {
     worker.onerror = () => done("main");           // e.g. module workers unsupported
     worker.onmessage = ({ data }) => {
       if (data.type === "live") { stage.classList.add("is-live"); done("worker"); }
+      else if (data.type === "lamp") { lampPx = data.lamp; api.onLamp(); }
       else if (data.type === "fallback") done(data.why === "software" ? "still" : "main");
       else if (data.type === "error") { console.warn("[VOSS signature] worker:", data.message); done("still"); }
     };
@@ -133,7 +134,7 @@ async function startMain(canvas, st, skipIntro, api) {
   const gl = S.gpuContext(canvas);
   if (!gl) return "still";
   const [THREE, T] = await Promise.all([import("./vendor/three.module.min.js"), import("./textures.js")]);
-  const set = await S.createSet(THREE, T, canvas, gl, { st, skipIntro, raf: (f) => requestAnimationFrame(f), onLive: () => stage.classList.add("is-live") });
+  const set = await S.createSet(THREE, T, canvas, gl, { st, skipIntro, raf: (f) => requestAnimationFrame(f), onLive: () => stage.classList.add("is-live"), onLamp: (l) => { lampPx = l; api.onLamp(); } });
   Object.assign(api, { send: set.kick, resize: set.resize, endIntro: set.endIntro, at: set.at, render: async () => set.render(), stop: set.dispose });
   return "main";
 }
@@ -178,7 +179,7 @@ async function boot() {
   try { sessionStorage.setItem(SEEN, "1"); } catch (_) {}
 
   const st = { ...pageState(), visible: true, ptx: 0, pty: 0 };
-  const api = { send() {}, resize() {}, endIntro() {}, at() {}, render: async () => {}, stop() {} };
+  const api = { send() {}, resize() {}, endIntro() {}, at() {}, render: async () => {}, stop() {}, onLamp: onScroll };
 
   addEventListener("scroll", () => { st.scrollY = scrollY; api.send(); }, { passive: true });
   addEventListener("resize", () => { Object.assign(st, pageState()); api.resize(); }, { passive: true });
@@ -186,8 +187,10 @@ async function boot() {
   reduce.addEventListener("change", () => { st.reduce = reduce.matches; api.send(); });
   new IntersectionObserver(([e]) => { st.visible = e.isIntersecting; api.send(); }).observe(hero);
   if (matchMedia("(pointer: fine)").matches) {
-    hero.addEventListener("pointermove", (e) => { st.ptx = e.clientX / innerWidth - .5; st.pty = e.clientY / innerHeight - .5; api.send(); }, { passive: true });
-    hero.addEventListener("pointerleave", () => { st.ptx = st.pty = 0; api.send(); }, { passive: true });
+    const card = hero.querySelector(".hero-panel");
+    const tilt = () => { if (!card || reduce.matches) return; card.style.setProperty("--ob-tx", (st.ptx * 5).toFixed(2) + "deg"); card.style.setProperty("--ob-ty", (-st.pty * 4).toFixed(2) + "deg"); };
+    hero.addEventListener("pointermove", (e) => { st.ptx = e.clientX / innerWidth - .5; st.pty = e.clientY / innerHeight - .5; api.send(); tilt(); }, { passive: true });
+    hero.addEventListener("pointerleave", () => { st.ptx = st.pty = 0; api.send(); tilt(); }, { passive: true });
   }
   // scrolling or keyboard during the intro hands control over at once
   const endIntro = () => api.endIntro();
@@ -207,7 +210,7 @@ async function boot() {
     console.warn("[VOSS signature] 3D unavailable, static still kept.", err);
     mode = "still";
   }
-  if (mode === "still") { canvas.remove(); stage.classList.add("is-fallback"); return; }
+  if (mode === "still") { canvas.remove(); stage.classList.add("is-fallback"); hero.classList.add("is-still"); return; }
   addEventListener("pagehide", (e) => { if (!e.persisted) api.stop(); });
   window.__vossSig = { mode, at: (ms) => api.at(ms), render: () => api.render() };
 }

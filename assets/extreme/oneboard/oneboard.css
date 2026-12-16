@@ -1,0 +1,108 @@
+/* VOSS Extreme 6.1 · ONE BOARD — The Living Table. Home hero only (body.home .ob-hero).
+   Layer order: poster (frame of the 3D scene) → live canvas → legibility veil → copy + card.
+   The card keeps its original structure (landing.css + landing-v3.css + home.css);
+   only its material is refined here. */
+body.home{--ob-ink:#04070a;--ob-champ:#e7c88c;--ob-champ-hi:#fff0c8;--ob-ivory:#fff9e9}
+
+body.home .live-hero.ob-hero{position:relative;isolation:isolate;display:block;min-height:100svh;padding:0;background:var(--ob-ink);overflow:hidden}
+/* poster + canvas share the exact same box, so the crossfade is seamless */
+/* the scene starts under the global header (strip + nav), so nothing of it hides behind them */
+body.home{--ob-head:100px}
+body.home .ob-hero .live-hero__media,
+body.home .ob-hero .sig-stage{position:absolute;inset:var(--ob-head) 0 0 0;margin:0;width:auto;height:auto;pointer-events:none}
+body.home .ob-hero .live-hero__media{z-index:0}
+body.home .ob-hero .live-hero__media img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:none}
+body.home .ob-hero .live-hero__media::after{content:none}
+body.home .ob-hero .live-hero__media figcaption{position:absolute;z-index:3;left:auto;right:clamp(18px,3vw,40px);top:auto;bottom:22px;color:#cfc8b0;font-size:9px;letter-spacing:.2em;opacity:.7}
+body.home .ob-hero .sig-stage{z-index:1;contain:strict}
+body.home .ob-hero .sig-canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .7s ease}
+body.home .ob-hero .sig-stage.is-live .sig-canvas{opacity:1}
+body.home .ob-hero .sig-stage.is-fallback{background:url(still-1440.webp) 50% 50%/cover no-repeat}
+/* legibility veil: dark only where text sits; the centre of the scene stays untouched */
+body.home .ob-hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
+  linear-gradient(90deg,rgba(3,5,8,.86) 0%,rgba(3,5,8,.55) 24%,rgba(3,5,8,0) 42%,rgba(3,5,8,0) 66%,rgba(3,5,8,.5) 86%,rgba(3,5,8,.72) 100%),
+  linear-gradient(180deg,rgba(3,5,8,.55) 0%,rgba(3,5,8,0) 18%)}
+/* hand-off to Poker Rooms */
+body.home .ob-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(2,12,8,0),rgba(2,12,8,.85) 70%,#020c08)}
+
+body.home .ob-hero .live-hero__inner{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(300px,360px);gap:0 clamp(16px,2vw,40px);align-items:center;
+  width:min(100% - 2 * clamp(24px,4.6vw,88px),1600px);min-height:100svh;margin:0 auto;padding:118px 0 64px}
+body.home .ob-hero .live-hero__copy{grid-column:1;display:block;align-self:center;padding-bottom:4svh}
+body.home .ob-hero .hero-panel{grid-column:3;align-self:center}
+
+/* ---------- Identity: ONE BOARD / POKER ROOM ---------- */
+body.home .ob-hero .live-hero__eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 22px;color:var(--ob-champ);font:800 11px/1.2 VX,Arial,sans-serif;letter-spacing:.26em;text-transform:uppercase}
+body.home .ob-hero .live-hero__eyebrow::before{content:"";width:30px;height:1px;background:currentColor}
+body.home .live-hero.ob-hero h1.ob-title{display:block;margin:0;font:900 clamp(66px,7.2vw,146px)/.83 VX,Arial,sans-serif;letter-spacing:-.065em;text-transform:uppercase;color:var(--ob-ivory);text-shadow:none;background:none;animation:none}
+.ob-title__one,.ob-title__board{display:block;width:max-content;max-width:100%}
+.ob-title__one{color:transparent;-webkit-text-stroke:1.6px rgba(231,200,140,.92);padding-left:.02em;
+  animation:ob-rise .9s cubic-bezier(.2,.75,.25,1) .15s both}
+.ob-title__board{padding-right:.06em;background:linear-gradient(100deg,#f6dfa6 0%,#fff6dc 22%,#d8b06a 44%,#f7e2ad 62%,#a77d3d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 26px rgba(0,0,0,.55));animation:ob-rise .9s cubic-bezier(.2,.75,.25,1) .28s both}
+.ob-title__board{background-size:220% 100%;animation:ob-rise .9s cubic-bezier(.2,.75,.25,1) .28s both,ob-sheen 7s ease-in-out 1.2s infinite}
+.ob-title__sub{display:flex;align-items:center;gap:16px;margin-top:.42em;color:var(--ob-ivory);font:600 clamp(13px,1.08vw,18px)/1 VX,Arial,sans-serif;letter-spacing:.66em;
+  animation:ob-fade 1s ease .55s both}
+.ob-title__sub::before{content:"";width:clamp(26px,3vw,48px);height:1px;background:linear-gradient(90deg,transparent,var(--ob-champ))}
+@keyframes ob-rise{from{clip-path:inset(100% -4% -12%);transform:translateY(.25em)}to{clip-path:inset(-12% -4% -12%);transform:none}}
+@keyframes ob-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ob-sheen{0%,62%,100%{background-position:100% 0}80%{background-position:0 0}}
+body.home .ob-hero .live-hero__lead{max-width:30ch;margin:26px 0 30px;color:#efe9db;font:500 clamp(17px,1.3vw,21px)/1.5 VX,Arial,sans-serif;animation:ob-fade 1s ease .65s both}
+body.home .ob-hero .live-hero__actions{display:flex;animation:ob-fade 1s ease .75s both}
+.ob-cta{display:inline-flex;align-items:center;gap:22px;min-height:54px;padding:0 26px;border:1px solid rgba(231,200,140,.78);background:rgba(6,10,9,.42);color:var(--ob-champ-hi);
+  font:800 12px/1 VX,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .25s,color .25s,gap .25s}
+.ob-cta span{font-size:17px;letter-spacing:0}
+.ob-cta:hover{background:var(--ob-champ);color:#14110a;gap:30px}
+.ob-cta:focus-visible{outline:2px solid var(--ob-ivory);outline-offset:4px}
+
+/* ---------- 01 · Card: original structure, smoked-glass material ---------- */
+body.home .ob-hero .hero-panel{width:100%;max-width:380px;justify-self:end;
+  background:linear-gradient(160deg,rgba(16,44,30,.72),rgba(5,18,12,.84) 58%,rgba(9,28,18,.8));
+  -webkit-backdrop-filter:blur(20px) saturate(1.35) brightness(.92);backdrop-filter:blur(20px) saturate(1.35) brightness(.92);
+  box-shadow:0 0 0 8px #b4e26513,0 2px 0 rgba(255,236,200,.08) inset,0 50px 90px -20px rgba(0,0,0,.75),0 18px 40px rgba(0,0,0,.45),0 0 60px #a7f16e2a;
+  transform:perspective(1100px) rotateX(var(--ob-ty,0deg)) rotateY(var(--ob-tx,0deg));transition:transform .5s cubic-bezier(.2,.7,.3,1);
+  animation:ob-in 1s ease .5s both}
+@keyframes ob-in{from{opacity:0}to{opacity:1}}
+/* moving reflection across the glass (refined material only; structure untouched) */
+body.home .ob-hero .hero-panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,240,210,.075) 44%,rgba(255,240,210,.02) 52%,transparent 60%) 0 0/250% 100% no-repeat;
+  animation:ob-glass 9s ease-in-out 2s infinite}
+@keyframes ob-glass{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+
+/* ---------- Phones: scene first, then identity, then the full card ---------- */
+@media(max-width:720px){body.home{--ob-head:90px}}
+@media(max-width:940px){
+  body.home .live-hero.ob-hero{--ob-stage:clamp(420px,60svh,580px);min-height:0;padding:0 0 46px}
+  body.home .ob-hero .live-hero__media,
+  body.home .ob-hero .sig-stage{inset:var(--ob-head) 0 auto 0;height:var(--ob-stage)}
+  body.home .ob-hero .sig-stage.is-fallback{background-image:url(still-390.webp);background-position:50% 0}
+  body.home .ob-hero .live-hero__media figcaption{right:14px;bottom:auto;top:calc(var(--ob-stage) - 30px);font-size:8px}
+  body.home .ob-hero .live-hero__media{bottom:auto}
+  body.home .ob-hero::before{top:var(--ob-head);height:var(--ob-stage);bottom:auto;background:
+    linear-gradient(0deg,var(--ob-ink) 0%,rgba(4,7,10,.82) 16%,rgba(4,7,10,0) 40%),
+    linear-gradient(180deg,rgba(3,5,8,.5) 0%,rgba(3,5,8,0) 22%)}
+  body.home .ob-hero::after{height:90px}
+  body.home .ob-hero .live-hero__inner{display:flex;flex-direction:column;align-items:stretch;gap:0;width:auto;min-height:0;margin:0 22px;
+    padding:calc(var(--ob-head) + var(--ob-stage) - 112px) 0 0}
+  body.home .ob-hero .live-hero__copy{display:block;padding:0}
+  body.home .ob-hero .live-hero__eyebrow{margin-bottom:14px;font-size:10px;letter-spacing:.22em}
+  body.home .live-hero.ob-hero h1.ob-title{font-size:min(23.5vw,112px)}
+  .ob-title__sub{margin-top:.5em;font-size:13px;letter-spacing:.58em}
+  body.home .ob-hero .live-hero__lead{margin:16px 0 20px;font-size:17px}
+  .ob-cta{width:100%;justify-content:space-between}
+  body.home .ob-hero .hero-panel{max-width:440px;width:100%;justify-self:auto;margin-top:30px;transform:none}
+}
+@media(max-width:380px){
+  body.home .live-hero.ob-hero{--ob-stage:clamp(400px,62svh,540px)}
+  body.home .ob-hero .live-hero__inner{margin:0 18px;padding-top:calc(var(--ob-head) + var(--ob-stage) - 78px)}
+  .ob-title__sub{letter-spacing:.5em;font-size:12px}
+}
+@media(max-height:760px) and (min-width:941px){
+  body.home .live-hero.ob-hero h1.ob-title{font-size:clamp(60px,6.2vw,120px)}
+  body.home .ob-hero .live-hero__lead{margin:18px 0 22px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ob-title__one,.ob-title__board,.ob-title__sub,body.home .ob-hero .live-hero__lead,body.home .ob-hero .live-hero__actions,body.home .ob-hero .hero-panel,body.home .ob-hero .hero-panel::before{animation:none}
+  body.home .ob-hero .hero-panel{transform:none;transition:none}
+  body.home .ob-hero .sig-canvas{transition:none}
+}

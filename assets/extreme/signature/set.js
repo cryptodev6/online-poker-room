@@ -1,14 +1,27 @@
 /*
-  VOSS Extreme 6.0 · The Signature Experience — the hero 3D set.
+  VOSS Extreme 6.1 · ONE BOARD — The Living Table (hero 3D set).
   Environment-neutral: runs inside set-worker.js (OffscreenCanvas, off the
   main thread) or on the main thread when WebGL in workers is unavailable.
   It never touches the DOM: the page state arrives in host.st.
-  Monumental VOSS chip with the V in relief on both faces, A♠ K♠ Q♠ J♠ 10♠
-  fan with individual pivots, two chip towers and loose chips on the felt.
+
+  One scene, one camera, one lamp: the penthouse (room.js), the table, the
+  monumental VOSS chip, the A♠ K♠ Q♠ J♠ 10♠ fan and the secondary chips share
+  perspective, light and shadows.
+
+  Choreography (ms after the first frame)
+    01 Entrada        0–1500   lamp powers on, the camera cranes down to the table
+    02 Presentación   900–2300 the VOSS chip spins in and faces the visitor; the fan opens
+    03 Resolución     1500–3300 secondary chips settle; a warm light runs the trim
+    04 Ambiente       always   city, glass, lamp, emerald sweep, dust, idle motion
+  Scroll (E: 0→1, reversible): the camera advances over the felt, chips split in
+  depth, the fan turns, the VOSS chip goes edge-on, the camera lifts to the glass.
 */
+import { createRoom } from "./room.js";
+
 const clip = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => (v = clip(v), v * v * (3 - 2 * v));
 const ease = (v) => 1 - Math.pow(1 - clip(v), 3);
+const ease5 = (v) => 1 - Math.pow(1 - clip(v), 5);
 const back = (v, s = 1.25) => { v = clip(v) - 1; return 1 + v * v * ((s + 1) * v + s); };
 const lerp = (a, b, f) => a + (b - a) * f;
 
@@ -17,7 +30,7 @@ const lerp = (a, b, f) => a + (b - a) * f;
 // run the set at a few fps, so those visitors keep the still image.
 export function gpuContext(canvas) {
   try {
-    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true,
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, depth: true, stencil: false, premultipliedAlpha: true,
       preserveDrawingBuffer: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
     if (!gl) { gpuContext.why = "none"; return null; }
     const info = gl.getExtension("WEBGL_debug_renderer_info");
@@ -31,53 +44,59 @@ export async function createSet(THREE, T, canvas, gl, host) {
   const st = host.st; // live view of the page: size, scroll, pointer, visibility
   const reduce = { get matches() { return !!st.reduce; } };
   const mobile = st.vw <= 940;
+  const lowMem = (st.mem && st.mem < 4) || (st.cores && st.cores < 4);
+  const quality = mobile || lowMem ? .75 : 1;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(st.dpr || 1, mobile ? 1.6 : 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
+  let dpr = Math.min(st.dpr || 1, mobile ? 1.6 : 1.75);
+  const minDpr = mobile ? .85 : 1;
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x04070a, 1);
 
   const breathe = () => new Promise((r) => setTimeout(r, 0)); // split the build into short tasks
   await breathe();
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.4, 6000);
 
-  /* Environment: warm lamp ring + cool windows → reflections on metal. */
+  /* Environment for reflections: the same lamp ring, glass wall and city glow as the room. */
   const env = new THREE.Scene();
-  env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x07090a, side: THREE.BackSide })));
-  const lampRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, .35, 16, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, .62, .25).multiplyScalar(9) }));
-  lampRing.position.set(1, 7, 1); lampRing.rotation.x = Math.PI / 2; env.add(lampRing);
-  for (let i = -2; i <= 2; i++) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(3, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.16, .3, .8).multiplyScalar(1.4) }));
-    w.position.set(i * 4, 2, -12); env.add(w);
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: 0x060809, side: THREE.BackSide })));
+  const envRing = new THREE.Mesh(new THREE.TorusGeometry(3.9, .3, 16, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, .66, .3).multiplyScalar(8) }));
+  envRing.position.set(.3, 4.6, -.9); envRing.rotation.x = Math.PI / 2; env.add(envRing);
+  for (let i = -3; i <= 3; i++) { // the glass wall: cool city glow, low
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(4, 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(.12, .2, .5).multiplyScalar(1.3) }));
+    w.position.set(i * 4.6, 2.5, -13); env.add(w);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(4, .8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .6, .3).multiplyScalar(.9) }));
+    s.position.set(i * 4.6, -1.2, -12.9); env.add(s); // warm band of city lights below the horizon
   }
-  // soft warm reflector in front of the set: gives the gold V its champagne face
-  const warmCard = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .72, .38).multiplyScalar(1.6), side: THREE.DoubleSide }));
-  warmCard.position.set(-3, 3.5, 12); warmCard.lookAt(0, 0, 0); env.add(warmCard);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(.02, .12, .06) }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -3; env.add(floor);
+  const warmCard = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .72, .38).multiplyScalar(1.3), side: THREE.DoubleSide }));
+  warmCard.position.set(-3, 3.5, 13); warmCard.lookAt(0, 0, 0); env.add(warmCard);
+  const envFelt = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(.04, .35, .18) }));
+  envFelt.rotation.x = -Math.PI / 2; envFelt.position.y = -1.3; env.add(envFelt);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, .035).texture;
   pmrem.dispose();
   await breathe();
 
-  /* Lights */
-  scene.add(new THREE.HemisphereLight(0x3a4a66, 0x0b2116, .55));
-  const key = new THREE.SpotLight(0xffc98a, 120, 40, .55, .6, 1.6);
-  key.position.set(1.2, 9, 4.5); key.target.position.set(0, -1, 0);
+  /* Lights: the lamp is the key (warm, with shadows); the glass gives a cool rim. */
+  const hemi = new THREE.HemisphereLight(0x33435e, 0x0b2116, .4); scene.add(hemi);
+  const key = new THREE.SpotLight(0xffc88a, 95, 30, .85, .8, 1.6);
+  key.position.set(.4, 4.4, -.5); key.target.position.set(0, -1, .6);
   key.castShadow = true; key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
-  key.shadow.bias = -.0004; key.shadow.radius = 6; key.shadow.camera.near = 2; key.shadow.camera.far = 22;
+  key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = 2; key.shadow.camera.far = 14;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0x8fb4ff, 1.5); rim.position.set(4, 3, -6); scene.add(rim);
-  const warm = new THREE.DirectionalLight(0xffd7a0, .55); warm.position.set(-5, 2, 6); scene.add(warm);
+  const rim = new THREE.DirectionalLight(0x8fb4ff, 1.1); rim.position.set(3, 4, -9); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffd7a0, .5); fill.position.set(-4, 3, 9); scene.add(fill);
   const glint = new THREE.PointLight(0xfff0c8, 0, 6, 1.5); scene.add(glint);
 
-  /* Felt contact shadows (the photo shows the table; we only add shadows). */
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), new THREE.ShadowMaterial({ opacity: .5 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -1; ground.receiveShadow = true; scene.add(ground);
+  const room = createRoom(THREE, T, { mobile, renderer, quality });
+  scene.add(room.group);
+  await breathe();
 
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
 
@@ -91,19 +110,21 @@ export async function createSet(THREE, T, canvas, gl, host) {
   const chipMats = (variant, printedV) => {
     const k = variant + (printedV ? "v" : "");
     if (mats[k]) return mats[k];
-    const face = new THREE.MeshPhysicalMaterial({ map: tex(T.chipFace(variant, printedV)), roughness: .42, metalness: 0, clearcoat: .55, clearcoatRoughness: .3, sheen: .2 });
-    const edge = new THREE.MeshPhysicalMaterial({ map: tex(T.chipRim(variant)), roughness: .48, clearcoat: .45, clearcoatRoughness: .35 });
+    // ceramic: satin body under a thin clear glaze
+    const face = new THREE.MeshPhysicalMaterial({ map: tex(T.chipFace(variant, printedV)), roughness: .38, metalness: 0, clearcoat: .7, clearcoatRoughness: .22, sheen: .2 });
+    const edge = new THREE.MeshPhysicalMaterial({ map: tex(T.chipRim(variant)), roughness: .44, clearcoat: .55, clearcoatRoughness: .3 });
     return (mats[k] = { face, edge });
   };
-  const gold = new THREE.MeshStandardMaterial({ color: 0xf0c674, metalness: .92, roughness: .26, emissive: 0x6a4512, emissiveIntensity: .18 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf0c674, metalness: .95, roughness: .24, emissive: 0x6a4512, emissiveIntensity: .12 });
 
-  // V relief (isotype-like): angular arms, pointed base, ridge = double edge.
+  // V relief (isotype): angular arms, pointed base, ridge = double edge.
   const vShape = new THREE.Shape();
   [[-.47, .5], [-.29, .5], [0, -.25], [.29, .5], [.47, .5], [0, -.52]].forEach(([x, y], i) => (i ? vShape.lineTo(x, y + .01) : vShape.moveTo(x, y + .01)));
   vShape.closePath();
   const vGeo = new THREE.ExtrudeGeometry(vShape, { depth: .006, bevelEnabled: true, bevelThickness: .05, bevelSize: .058, bevelOffset: -.058, bevelSegments: 1, curveSegments: 1 });
   vGeo.scale(.93, .93, 1);
   const ringGeo = new THREE.TorusGeometry(.79, .011, 8, SEG);
+  const bezelGeo = new THREE.TorusGeometry(.985, .016, 8, SEG); // metal bevel at the face edge
 
   function chip(variant, { hero: isHero = false } = {}) {
     const g = new THREE.Group();
@@ -117,8 +138,9 @@ export async function createSet(THREE, T, canvas, gl, host) {
         const v = new THREE.Mesh(vGeo, gold);
         v.position.z = side * (H / 2 + .002);
         if (side < 0) v.rotation.y = Math.PI; // reads correctly from the back
-        const ring = new THREE.Mesh(ringGeo, gold); ring.position.z = side * (H / 2 + .006);
-        g.add(v, ring);
+        const ringM = new THREE.Mesh(ringGeo, gold); ringM.position.z = side * (H / 2 + .006);
+        const bez = new THREE.Mesh(bezelGeo, gold); bez.position.z = side * (H / 2 - .004);
+        g.add(v, ringM, bez);
       }
     }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = !isHero; } });
@@ -132,9 +154,20 @@ export async function createSet(THREE, T, canvas, gl, host) {
 
   const heroChip = chip("obsidian", { hero: true });
   const heroHolder = new THREE.Group(); heroHolder.add(heroChip); midP.add(heroHolder);
+  // contact shadow under the standing chip (soft, follows its yaw)
+  const contactTex = (() => {
+    const c = typeof document !== "undefined" ? document.createElement("canvas") : new OffscreenCanvas(128, 128);
+    c.width = c.height = 128; const g = c.getContext("2d");
+    g.fillStyle = "#000"; g.fillRect(0, 0, 128, 128);
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#000");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .7), new THREE.MeshBasicMaterial({ color: 0, alphaMap: contactTex, transparent: true, opacity: .7, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2; contact.position.y = room.FELT_Y + .004; midP.add(contact);
 
   await breathe();
-  /* ---- Cards ---- */
+  /* ---- Cards: printed card stock with a real edge, fanned from one pivot on the felt ---- */
   const CH = 1.78, CW = CH * 5 / 7, CR = .1;
   const rr = new THREE.Shape();
   rr.moveTo(-CW / 2 + CR, -CH / 2); rr.lineTo(CW / 2 - CR, -CH / 2); rr.quadraticCurveTo(CW / 2, -CH / 2, CW / 2, -CH / 2 + CR);
@@ -144,29 +177,31 @@ export async function createSet(THREE, T, canvas, gl, host) {
   const uv = cardGeo.attributes.uv, p = cardGeo.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + CW / 2) / CW, (p.getY(i) + CH / 2) / CH);
   const cardBackGeo = cardGeo.clone(); cardBackGeo.rotateY(Math.PI);
-  const edgeGeo = new THREE.ExtrudeGeometry(rr, { depth: .009, bevelEnabled: false, curveSegments: 6 }); edgeGeo.translate(0, 0, -.0045);
-  const ivoryEdge = new THREE.MeshStandardMaterial({ color: 0xeadfc6, roughness: .7 });
+  const edgeGeo = new THREE.ExtrudeGeometry(rr, { depth: .012, bevelEnabled: false, curveSegments: 6 }); edgeGeo.translate(0, 0, -.006);
+  const ivoryEdge = new THREE.MeshStandardMaterial({ color: 0xeadfc6, roughness: .75 });
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
   const backMat = new THREE.MeshPhysicalMaterial({ map: tex(T.cardBack()), roughness: .5, clearcoat: .35, clearcoatRoughness: .4 });
   const ranks = ["A", "K", "Q", "J", "10"];
+  const PIVOT_Y = room.FELT_Y + .02;
   const cards = ranks.map((rank, i) => {
     const pivot = new THREE.Group();
-    const body = new THREE.Group(); body.position.y = CH / 2 - .2; // pivot near the bottom
-    const front = new THREE.Mesh(cardGeo, new THREE.MeshPhysicalMaterial({ map: tex(T.cardFace(rank)), roughness: .55, clearcoat: .25, clearcoatRoughness: .5 }));
-    front.position.z = .0052;
-    const backM = new THREE.Mesh(cardBackGeo, backMat); backM.position.z = -.0052;
+    const body = new THREE.Group(); body.position.y = CH / 2 - .06; // pivot at the bottom corner region
+    const front = new THREE.Mesh(cardGeo, new THREE.MeshPhysicalMaterial({ map: tex(T.cardFace(rank)), roughness: .58, clearcoat: .3, clearcoatRoughness: .45, sheen: .15 }));
+    front.position.z = .0062;
+    const backM = new THREE.Mesh(cardBackGeo, backMat); backM.position.z = -.0062;
     const edge = new THREE.Mesh(edgeGeo, [hidden, ivoryEdge]);
     body.add(front, backM, edge);
-    body.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    body.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     pivot.add(body);
     backP.add(pivot);
     return { pivot, body, i };
   });
-  const FAN = { x: .02, y: -.05, z: -1.25 };
-  const fanPose = (c, open, flip) => {
+  const FAN = { x: .02, z: -1.3 };
+  // The fan stands on its pivot on the felt, leaning back like a hand shown to the table.
+  const fanPose = (c, open, flip, turn) => {
     const k = c.i - 2;
-    c.pivot.position.set(FAN.x + k * .3 * open, FAN.y + Math.abs(k) * -.05 * open, FAN.z + c.i * .03);
-    c.pivot.rotation.set(-.08, k * -.05 * open + Math.PI * flip, -k * .29 * open);
+    c.pivot.position.set(FAN.x + k * .05 * open, PIVOT_Y, FAN.z + c.i * .035);
+    c.pivot.rotation.set(-.3 - turn * .5, k * -.06 * open + Math.PI * flip + turn * 1.1, -k * .3 * open);
   };
 
   /* ---- Towers + loose chips (front plane, on the felt) ---- */
@@ -180,7 +215,7 @@ export async function createSet(THREE, T, canvas, gl, host) {
     t.list.forEach((v, k) => {
       const c = chip(v); c.scale.setScalar(small); c.rotation.x = -Math.PI / 2;
       c.rotation.z = (k * 1.7 + ti) % 6.28;
-      c.position.set(Math.sin(k * 2.1) * .018, -1 + th / 2 + k * (th + .002), Math.cos(k * 1.3) * .018);
+      c.position.set(Math.sin(k * 2.1) * .018, room.FELT_Y + th / 2 + k * (th + .002), Math.cos(k * 1.3) * .018);
       g.add(c);
     });
     g.position.set(t.x, 0, t.z);
@@ -188,122 +223,170 @@ export async function createSet(THREE, T, canvas, gl, host) {
     return { g, base: new THREE.Vector3(t.x, 0, t.z), n: t.list.length };
   });
   const looseSpec = [
-    { v: "white", x: -1.3, z: 2.15, rz: .6 },
-    { v: "green", x: 1.05, z: 2.45, rz: 2.2 },
+    { v: "white", x: -1.3, z: 2.0, rz: .6 },
+    { v: "green", x: 1.05, z: 2.25, rz: 2.2 },
     { v: "obsidian", x: 3.2, z: .35, rz: 1.1 }
   ];
   const loose = looseSpec.map((s) => {
     const c = chip(s.v); c.scale.setScalar(small); c.rotation.x = -Math.PI / 2; c.rotation.z = s.rz;
-    c.position.set(s.x, -1 + th / 2, s.z); frontP.add(c);
-    return { c, base: new THREE.Vector3(s.x, -1 + th / 2, s.z) };
+    c.position.set(s.x, room.FELT_Y + th / 2 + .002, s.z); frontP.add(c);
+    return { c, base: new THREE.Vector3(s.x, room.FELT_Y + th / 2 + .002, s.z) };
   });
 
-  /* ---- Framing: chip apparent radius in CSS px and its screen anchor ---- */
-  let W = 1, Hh = 1, radiusPx = 110, anchor = [0, 0], spreadX = 1;
-  const PITCH = .14;
+  /* ---- Framing: chip apparent radius in CSS px, its screen anchor, lens per format ---- */
+  let W = 1, Hh = 1, radiusPx = 110, anchor = [0, 0], spreadX = 1, PITCH = .2;
   function layout() {
     W = Math.max(1, st.W); Hh = Math.max(1, st.H);
-    const vw = st.vw;
-    if (vw <= 940) { radiusPx = Math.min(76, vw * .158); anchor = [W * .5, Hh * .64]; spreadX = Math.min(1, (vw / 2 - 34) / (2.7 * radiusPx)); }
-    else { radiusPx = Math.max(92, Math.min(150, vw * .0764)); anchor = [W * .5, Hh * .58]; spreadX = 1; }
+    const vw = st.vw, portrait = W / Hh < 1.05;
+    if (portrait) {
+      // vertical phones: wider lens, higher camera → felt, chips and the lamp all read
+      camera.fov = 50; PITCH = .2;
+      radiusPx = Math.min(80, W * .195); anchor = [W * .5, Hh * .66];
+      spreadX = Math.min(1, (W / 2 - 18) / (2.55 * radiusPx));
+    } else {
+      camera.fov = 32; PITCH = .17;
+      radiusPx = Math.max(84, Math.min(138, Math.min(vw * .07, Hh * .16))); anchor = [W * .5, Hh * .63];
+      spreadX = 1;
+    }
     renderer.setSize(W, Hh, false);
     camera.aspect = W / Hh;
     const D = Hh / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * radiusPx);
     camera.userData.D = D;
     camera.setViewOffset(W, Hh, W / 2 - anchor[0], Hh / 2 - anchor[1], W, Hh);
     camera.updateProjectionMatrix();
+    room.setPixelRatio(dpr);
     dirty = true;
   }
 
   await breathe(); // last yield: from here to kick() everything is synchronous
   /* ---- Choreography ---- */
-  // The clock starts on the first rendered frame (after shader compilation),
-  // at 600 ms: photo and title (0–900 ms) are CSS and already under way.
   let introStart = host.skipIntro ? -1e6 : null;
   const endIntro = () => { introStart = -1e6; };
   const ptr = { x: 0, y: 0, get tx() { return st.ptx || 0; }, get ty() { return st.pty || 0; } };
 
   let dirty = true, idleT = 0, lastPose = 0;
+  const lookAt = new THREE.Vector3();
+  const lampW = new THREE.Vector3(), lampEdge = new THREE.Vector3(), lampEdgeZ = new THREE.Vector3();
+  let lastLamp = "";
+
   function pose(now) {
-    const t = now - introStart;                 // ms on the 0–2800 timeline
-    const exit = reduce.matches ? 0 : clip(st.scrollY / Math.max(1, st.heroH)); // reversible hero exit
+    const t = now - introStart;                 // ms on the 0–3300 timeline
+    const done = t < -1e5;                      // intro skipped / finished state
+    const exit = reduce.matches ? 0 : clip((st.scrollY - (st.stageTop || 0)) / Math.max(1, st.exitSpan || st.heroH)); // reversible
     const E = smooth(exit);
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     // the breathing clock only advances on rendered frames: no jumps after a pause
     idleT += lastPose ? Math.min(50, Math.max(0, now - lastPose)) : 0; lastPose = now;
     const idle = reduce.matches ? 0 : idleT * .00042;
+    const secs = reduce.matches ? 12 : idleT / 1000;
+    const T0 = done ? 1e5 : t;
 
-    // hero chip: from depth, edge-on, spins with inertia and presents the V
-    const a = ease((t - 600) / 700);
-    const spin = Math.pow(1 - clip((t - 600) / 1100), 2.4);
+    // 01 · lamp powers on, camera cranes down from the glass towards the table
+    const power = done ? 1 : smooth((T0 - 100) / 900);
+    const crane = done ? 1 : ease5((T0 - 0) / 1500);
+    renderer.toneMappingExposure = lerp(.55, 1.05, done ? 1 : smooth(T0 / 1200));
+
+    // 02 · hero chip: from depth, edge-on, spins with inertia and presents the V
+    const a = ease((T0 - 900) / 800);
+    const spin = Math.pow(1 - clip((T0 - 900) / 1300), 2.4);
     const restY = .34 + .2 * Math.sin(idle);
-    heroHolder.position.set(lerp(3.6, 0, a), lerp(.6, 0, a) + .02 * Math.sin(idle * 1.7), lerp(-14, 0, a));
-    heroChip.rotation.set(-.04 + .05 * Math.sin(idle * .9), lerp(restY, Math.PI / 2 + .1, E) + spin * (Math.PI * 4.5), lerp(.05, .0, a) + .12 * spin);
-    heroHolder.visible = t > 600 || t < -1e5;
-    // keep the chip standing on its edge on the felt
-    heroHolder.position.y += 0;
+    heroHolder.position.set(lerp(3.6, 0, a) - E * .3, lerp(.6, 0, a) + .015 * Math.sin(idle * 1.7) + E * .1, lerp(-14, 0, a) + E * .9);
+    heroChip.rotation.set(-.04 + .05 * Math.sin(idle * .9) - E * .2, lerp(restY, Math.PI / 2 + .1, E) + spin * (Math.PI * 4.5), lerp(.05, .0, a) + .12 * spin);
+    heroHolder.visible = T0 > 900;
+    contact.visible = heroHolder.visible;
+    contact.material.opacity = .7 * a * (1 - E * .5);
+    contact.position.set(heroHolder.position.x, room.FELT_Y + .004, heroHolder.position.z + .02);
+    contact.scale.set(lerp(1, .45, Math.abs(Math.sin(heroChip.rotation.y))), 1, 1);
 
-    // secondary chips separate in depth, towers settle with a minimal bounce
-    const s = clip((t - 1100) / 700);
+    // 03 · secondary chips settle with a minimal bounce; on exit they split in depth
     towers.forEach((tw, i) => {
-      const k = back(clip((t - 1100 - i * 120) / 600), .9);
-      tw.g.position.set(lerp(tw.base.x * .2, tw.base.x * spreadX, k) * (1 + E * 1.6), lerp(1.4, 0, k), lerp(-1, tw.base.z, k) + E * 1.2);
-      tw.g.visible = t > 1100 || t < -1e5;
+      const k = back(clip((T0 - 1500 - i * 140) / 650), .9);
+      tw.g.position.set(lerp(tw.base.x * .2, tw.base.x * spreadX, k) * (1 + E * 1.6), lerp(1.4, 0, k) + E * (i ? .6 : 1.1), lerp(-1, tw.base.z, k) + E * (i ? 3.2 : 1.4));
+      tw.g.visible = T0 > 1500;
     });
     loose.forEach((l, i) => {
-      const k = ease(clip((t - 1150 - i * 90) / 560));
-      l.c.position.set(lerp(0, l.base.x * spreadX, k) * (1 + E * 2.2), l.base.y + (1 - k) * .9, lerp(-.5, l.base.z, k) + E * 1.6);
-      l.c.visible = t > 1150 || t < -1e5;
+      const k = ease(clip((T0 - 1560 - i * 100) / 600));
+      l.c.position.set(lerp(0, l.base.x * spreadX, k) * (1 + E * 2.2), l.base.y + (1 - k) * .9 + E * (.4 + i * .5), lerp(-.5, l.base.z, k) + E * (2 + i * 1.3));
+      l.c.rotation.z = lerp(0, looseSpec[i].rz, k) + E * (i + 1) * .8;
+      l.c.visible = T0 > 1560;
     });
 
-    // cards: out of a deck, staggered flip, open fan; close back on exit
+    // cards: out of a deck, staggered flip, open fan; on exit the fan turns in perspective
     cards.forEach((c) => {
-      const start = 1400 + c.i * 85;
-      const k = smooth((t - start) / 520);
-      const open = k * (1 - E);
-      fanPose(c, open, 1 - k);
-      c.pivot.position.y += (1 - k) * -.25 + .015 * Math.sin(idle * 1.3 + c.i);
-      c.pivot.visible = t > 1400 || t < -1e5;
+      const start = 1300 + c.i * 90;
+      const k = smooth((T0 - start) / 560);
+      fanPose(c, k * (1 - E * .3), 1 - k, E);
+      c.pivot.position.y += (1 - k) * .4 + .012 * Math.sin(idle * 1.3 + c.i);
+      c.pivot.visible = T0 > 1300;
     });
 
-    // single glint across the V (2200–2800)
-    const gl = clip((t - 2200) / 600);
-    glint.intensity = gl > 0 && gl < 1 ? Math.sin(gl * Math.PI) * 6 : 0;
-    glint.position.set(lerp(-1.2, 1.2, gl), lerp(.8, -.6, gl), 1.2);
-    gold.emissiveIntensity = .18 + (gl > 0 && gl < 1 ? Math.sin(gl * Math.PI) * .9 : 0);
+    // 03 · one warm pass along the trim + glint across the V (2500–3300)
+    const sw = done ? -1 : clip((T0 - 2400) / 900);
+    const gk = done ? 0 : clip((T0 - 2500) / 700);
+    glint.intensity = gk > 0 && gk < 1 ? Math.sin(gk * Math.PI) * 6 : 0;
+    glint.position.set(lerp(-1.2, 1.2, gk), lerp(.8, -.6, gk), 1.2);
+    gold.emissiveIntensity = .12 + (gk > 0 && gk < 1 ? Math.sin(gk * Math.PI) * .9 : 0);
 
-    // parallax in three planes (pointer on desktop, scroll on mobile)
-    const px = ptr.x, py = ptr.y;
+    // 04 · ambient life
+    room.update(secs, { power, sweepK: sw > 0 && sw < 1 ? sw : -1, px: ptr.x, py: ptr.y, E });
+    key.intensity = 95 * power * (1 + .025 * Math.sin(secs * 1.7));
+
+    // parallax in three planes (pointer on desktop, scroll position on phones)
+    const sp = mobile ? clip(st.scrollY / Math.max(1, st.H)) : 0;
+    const px = ptr.x, py = ptr.y - sp * .5;
     backP.position.set(px * .25, -py * .12, 0);
     midP.position.set(px * .5, -py * .22, 0);
-    frontP.position.set(px * .95, -py * .35, 0);
+    frontP.position.set(px * .95, -py * .35, sp * .6);
 
-    // camera: slight orbit with the pointer, rises toward the window on exit
+    // camera: crane in, micro-drift, pointer orbit; on exit advance over the felt and lift to the glass
     const D = camera.userData.D || 14;
-    camera.position.set(Math.sin(px * .12) * D * .06, Math.sin(PITCH) * D + E * 3.2 - py * .4, Math.cos(PITCH) * D - E * 2);
-    camera.lookAt(0, -.15 + E * 2.6, 0);
-    key.position.x = 1.2 + px * 2;
-    // keep rendering while the intro runs or the damped pointer is settling;
-    // at rest the set is static and only scroll / pointer / resize draw a frame
-    return (t < 2900 && t > -1e5) || Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > .002;
+    const pitch = lerp(PITCH + .2, PITCH, crane) - E * .12;
+    const dist = lerp(D * 1.22, D, crane) * (1 - E * .42);
+    const drift = reduce.matches ? 0 : Math.sin(secs * .13) * .25;
+    camera.position.set(Math.sin(px * .12) * D * .06 + drift + E * .4, Math.sin(pitch) * dist - py * .4 + E * 1.2, Math.cos(pitch) * dist);
+    lookAt.set(drift * .4, lerp(1.6, -.15, crane) + E * 5.2, -E * 9);
+    camera.lookAt(lookAt);
+    key.position.x = .4 + px * 1.5;
+
+    // lamp ring on screen (for the bridge towards the radar waves)
+    room.lamp.updateMatrixWorld(); camera.updateMatrixWorld();
+    lampW.setFromMatrixPosition(room.lamp.matrixWorld).y -= .22;
+    lampEdge.copy(lampW).x += room.LR; lampEdgeZ.copy(lampW).z += room.LR;
+    const proj = (v) => { v.project(camera); return [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * Hh]; };
+    const c0 = proj(lampW.clone()), c1 = proj(lampEdge.clone()), c2 = proj(lampEdgeZ.clone());
+    const lamp = { x: c0[0], y: c0[1], r: Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), ry: Math.abs(c2[1] - c0[1]) };
+    const sig = `${lamp.x | 0},${lamp.y | 0},${lamp.r | 0},${lamp.ry | 0}`;
+    if (sig !== lastLamp) { lastLamp = sig; host.onLamp && host.onLamp(lamp); }
+
+    // the room is alive: keep rendering unless reduced motion asked for stillness
+    return !reduce.matches || (t < 3400 && t > -1e5) || Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > .002;
   }
 
   layout();
 
-  let raf = 0, last = 0, live = false;
+  /* ---- Loop: ~60 fps desktop / ~30 fps phones, adaptive pixel ratio ---- */
+  let raf = 0, last = 0, live = false, slow = 0, lastDrop = 0, frames = 0;
+  const budget = mobile ? 34 : 17.5;
   const loop = (now) => {
     raf = 0;
-    if (!st.visible || st.hidden) return;
-    const mobileIdle = mobile && now - last < 30; // ~30 fps idle on phones
+    if (!st.visible || st.hidden) { last = 0; return; }
+    const minGap = mobile ? 30 : 0;
     let busy = true;
-    if (!mobileIdle || dirty) {
-      if (introStart === null) introStart = now - 600;
+    if (now - last >= minGap || dirty) {
+      if (introStart === null) introStart = now;
+      const dt = last ? now - last : budget;
       busy = pose(now);
       renderer.render(scene, camera);
-      last = now; dirty = false;
+      last = now; dirty = false; frames++;
       if (!live) { live = true; host.onLive(); }
+      // sustained slow frames → lower the pixel ratio (never below minDpr)
+      if (frames > 30 && dt > budget * 1.45) slow++; else slow = Math.max(0, slow - 1);
+      if (slow > 20 && dpr > minDpr && now - lastDrop > 2000) {
+        dpr = Math.max(minDpr, +(dpr - .2).toFixed(2)); renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false); room.setPixelRatio(dpr);
+        slow = 0; lastDrop = now;
+      }
     }
-    if (busy && !reduce.matches) raf = host.raf(loop);
+    if (busy) raf = host.raf(loop);
     else lastPose = 0;
   };
   const kick = () => { dirty = true; if (!raf) raf = host.raf(loop); };
@@ -311,13 +394,12 @@ export async function createSet(THREE, T, canvas, gl, host) {
   kick();
 
   const dispose = () => {
-    renderer.dispose();
-    scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach((m) => { m.map && m.map.dispose(); m.dispose(); }); } });
+    renderer.dispose(); room.dispose();
+    scene.traverse((o) => { if (o.isMesh || o.isPoints) { o.geometry.dispose(); [].concat(o.material).forEach((m) => { m.map && m.map.dispose(); m.dispose(); }); } });
   };
   // at(ms): place the intro clock (QA / replay); render(): draw one frame now
   const at = (ms) => { introStart = performance.now() - ms; kick(); };
   const render = () => { pose(performance.now()); renderer.render(scene, camera); };
   const resize = () => { layout(); kick(); };
-  return { renderer, scene, camera, pose, at, render, kick, resize, endIntro, dispose };
+  return { renderer, scene, camera, pose, at, render, kick, resize, endIntro, dispose, get dpr() { return dpr; } };
 }
-
