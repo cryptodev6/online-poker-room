@@ -36,9 +36,10 @@
     <link rel="stylesheet" href="/assets/home/home.css?v=20261216b">
     <script src="/assets/live/voss-live-data.js?v=20261216b" defer></script>
     <script src="/assets/live/voss-live.js?v=20261216b" defer></script>
+    <script src="/assets/extreme/signature/band.js" defer></script>
     <script src="/assets/home/home.js?v=20261216b" defer></script>
-  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=1"></script><link rel="stylesheet" href="/assets/extreme/stage.css">
-<script defer src="/assets/extreme/land.js"></script><script defer src="/assets/extreme/stage.js"></script></head>
+  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=1"></script><link rel="stylesheet" href="/assets/extreme/stage.css"><link rel="stylesheet" href="/assets/extreme/signature/signature.css">
+<script defer src="/assets/extreme/land.js"></script><script defer src="/assets/extreme/stage.js"></script><script defer src="/assets/extreme/signature/space.js"></script><script type="module" src="/assets/extreme/signature/signature.js"></script></head>
   <body class="home">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <span id="inicio" class="anchor-top"></span>
@@ -75,29 +76,23 @@
           </picture>
           <figcaption>Escena ilustrativa</figcaption>
         </figure>
+        <div class="sig-stage" aria-hidden="true"></div>
         <div class="container live-hero__inner">
           <div class="live-hero__copy">
             <p class="eyebrow live-hero__eyebrow">VOSS POKER · LIMA, PERÚ</p>
             <h1 id="heroTitle">Mesa <em>presencial.</em></h1>
             <p class="live-hero__lead">Todos los viernes en Lima.</p>
             <div class="live-hero__actions">
-              <a class="btn btn-champagne" href="/private-game/" data-event="home_hero_experience">Conocer la mesa <span aria-hidden="true">→</span></a>
-              <a class="line-link" href="/rooms-lima" data-event="home_hero_directory">Explorar salas en Lima <span aria-hidden="true">→</span></a>
+              <a class="line-link" href="/rooms-lima/" data-event="home_hero_directory">Explorar salas en Lima <span aria-hidden="true">→</span></a>
             </div>
           </div>
 
-          <!-- 01 · Tarjeta (in-person version). Static fallback = state without a confirmed session. -->
-          <aside class="hero-panel live-card" data-live-card data-state="none" aria-label="Próxima sesión presencial">
-            <div class="panel-top">
-              <span class="panel-live"><i class="pulse-dot" aria-hidden="true"></i>MESA PRIVADA</span>
-              <span>01 / PRESENCIAL</span>
-            </div>
-            <strong class="panel-date">VIERNES EN LIMA</strong>
-            <div class="panel-time panel-time--tbc"><b>PÓKER EN VIVO</b></div>
-            <ul class="panel-timezones panel-facts" aria-label="Datos de la mesa"><li><span>Anfitrión</span><strong>VOSS Poker</strong></li><li><span>Ciudad</span><strong>Lima, Perú</strong></li></ul>
-            <div class="panel-games"><span>MESA PRESENCIAL</span></div>
-            
-            <a class="live-action" href="/private-game/" data-live-action="card" data-action-kind="details">VER DETALLES <b aria-hidden="true">→</b></a>
+          <!-- 01 · Band (in-person). Static markup = the band without a dated session, exactly what
+               /assets/extreme/signature/band.js builds from voss-live.js, so the first paint does not shift. -->
+          <aside class="hero-panel live-card sig-band" data-live-card data-state="none" data-band-state="none" aria-label="Mesa presencial en Lima">
+            <p class="sig-band__tag"><i class="pulse-dot" aria-hidden="true"></i><span>01 / Presencial</span></p>
+            <ul class="sig-band__facts"><li><strong>Lima, Perú</strong></li><li><strong>Todos los viernes</strong></li><li><strong>Mesa presencial</strong></li></ul>
+            <div class="sig-band__act"><a class="live-action" href="/private-game/" data-live-action="card" data-action-kind="details" data-event="home_hero_experience">Conocer la mesa <b aria-hidden="true">↗</b></a></div>
           </aside>
         </div>
       </section>
@@ -107,15 +102,20 @@
 <div id="journey">
 <section id="directorio" class="scene">
 <div class="scenery coast"></div>
-<div class="words"><small>02　/　LIMA · PERÚ</small><h2>Poker<br><i>Rooms.</i></h2>
-<p>Directorio de mesas presenciales. Explora Lima por distrito, modalidad y horario.</p>
-<a href="/rooms-lima/" data-event="home_directory_click">Ver directorio ↗</a></div>
-<div class="device"><div class="radar"></div><figure><img loading="lazy" src="/assets/home/directorio-390.webp" alt="Vista de ejemplo del directorio"><figcaption>Vista de ejemplo</figcaption></figure></div>
+<svg class="sig-topo" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="M379 640L377 650L376 660L370 669L360 677L346 682L332 686L320 690L308 693L296 696L284 698L272 698L260 700L246 706L229 714L208 721L187 721L172 713L167 699L171 684L176 671L177 662L171 655L164 648L159 640L159 632L163 623L167 615L170 607L172 597L177 587L186 578L198 572L212 566L227 562L243 558L260 559L275 566L286 578L292 590L297 599L306 602L323 600L345 598L366 601L380 608L384 619L382 630L379 640Z"/><path d="M440 640L440 655L441 671L435 686L419 699L396 707L372 712L351 716L332 720L314 724L296 727L278 730L260 735L239 745L211 757L178 766L147 765L126 752L120 729L126 706L132 687L130 674L119 664L106 653L100 640L103 627L112 615L120 603L125 590L127 574L132 558L144 543L162 532L184 523L208 517L234 514L260 517L283 529L299 547L309 565L317 577L333 579L361 576L395 574L426 579L444 591L448 608L443 625L440 640Z"/><path d="M499 640L504 661L508 683L502 704L481 722L447 732L411 737L380 740L354 745L331 750L309 756L285 762L260 772L230 786L192 802L149 812L109 808L83 788L76 758L82 727L87 704L81 687L64 674L45 658L39 640L48 622L64 606L77 592L82 574L82 553L86 529L100 507L124 490L155 478L190 472L225 470L260 477L290 494L311 517L325 540L339 553L363 554L401 550L447 548L486 557L506 575L508 597L502 620L499 640Z"/><path d="M558 640L570 666L580 695L574 723L544 745L498 757L448 761L407 762L375 767L348 776L321 786L292 797L260 811L221 829L173 847L120 856L72 848L42 822L33 785L39 749L41 721L29 701L4 684L-18 663L-22 640L-5 618L20 599L38 581L42 559L37 531L38 498L54 468L85 446L126 433L171 427L217 429L260 440L297 461L323 488L342 513L362 527L395 528L443 523L499 523L543 535L564 559L564 588L557 615L558 640Z"/><path d="M619 640L640 672L656 708L648 743L608 768L546 781L482 782L431 783L394 788L364 801L334 817L300 835L260 853L212 874L155 892L92 899L37 887L3 855L-8 812L-5 770L-8 739L-28 716L-59 695L-82 669L-81 640L-54 614L-20 592L1 571L1 544L-9 508L-13 466L5 427L44 400L96 387L153 385L209 391L260 405L303 429L336 459L360 485L387 499L429 499L487 495L550 498L598 515L619 545L617 579L612 610L619 640Z"/><path d="M684 640L714 678L735 722L723 763L670 792L592 803L513 802L453 801L412 809L381 827L348 851L308 875L260 898L203 919L136 935L66 939L5 923L-35 886L-49 838L-52 793L-62 759L-88 732L-124 706L-146 674L-136 640L-99 610L-57 586L-34 562L-40 529L-59 483L-67 431L-46 384L2 354L68 343L136 344L201 355L260 373L310 398L349 428L380 454L415 468L465 469L530 467L599 474L649 496L669 532L668 570L667 606L684 640Z"/><path d="M610 300L608 307L609 315L610 324L609 333L607 343L605 354L600 367L590 378L575 384L555 383L535 374L520 363L509 354L498 352L485 354L469 356L454 355L444 349L437 341L431 333L422 326L410 319L397 310L390 300L390 289L397 279L407 270L419 263L433 257L449 255L466 255L480 256L490 254L498 247L507 235L520 222L538 215L555 216L569 224L579 234L588 243L599 249L611 255L621 263L625 272L622 282L615 292L610 300Z"/><path d="M654 300L652 311L655 323L659 337L661 352L659 368L654 386L645 404L628 420L603 428L572 425L543 412L520 396L503 385L485 383L464 386L440 389L418 385L403 375L395 361L387 349L372 339L350 329L328 316L314 300L314 283L326 267L345 254L366 243L389 236L414 232L438 232L458 232L473 227L484 215L499 196L520 178L547 169L573 172L594 185L610 200L625 213L644 221L665 229L681 240L686 256L678 273L665 288L654 300Z"/><path d="M695 300L692 315L700 331L710 350L715 372L714 395L705 419L690 442L665 461L630 470L589 465L551 449L520 429L496 417L472 416L442 420L410 422L382 415L365 399L356 380L345 365L323 352L289 340L255 322L235 300L236 276L256 255L285 238L317 225L349 216L380 210L410 208L435 206L454 198L470 180L491 157L520 135L556 125L591 131L618 148L640 167L662 182L690 191L721 201L743 217L748 240L733 263L711 284L695 300Z"/><path d="M732 300L732 318L747 339L764 365L773 394L771 423L757 452L734 478L700 499L655 509L605 503L558 485L520 464L489 452L457 451L419 456L379 456L348 444L330 422L320 398L305 379L273 366L225 351L178 329L152 300L156 269L186 243L228 223L271 208L310 197L347 189L381 184L410 178L433 166L455 144L482 117L520 93L564 84L607 93L641 113L669 134L701 149L740 159L780 172L807 194L808 224L785 255L753 280L732 300Z"/><path d="M767 300L771 321L796 347L822 380L835 416L829 452L808 484L776 513L733 536L679 546L621 540L566 522L520 502L481 489L441 489L396 492L350 488L316 470L298 442L287 415L265 394L220 379L157 362L97 336L67 300L77 263L120 231L176 209L229 192L274 179L313 168L350 158L383 148L411 132L439 108L474 78L520 54L572 45L622 56L664 78L700 100L742 115L793 126L842 142L871 170L867 208L833 246L791 277L767 300Z"/><path d="M801 300L813 325L849 356L885 397L899 440L888 481L857 516L815 546L763 569L702 581L636 578L574 562L520 542L473 530L425 528L373 528L323 518L287 494L268 461L254 430L224 409L164 394L84 375L13 343L-19 300L-0 256L57 221L127 196L189 178L237 161L278 145L316 130L353 115L388 97L424 71L467 41L520 17L580 9L637 21L686 43L733 64L786 78L848 90L905 111L934 147L922 193L876 239L826 274L801 300Z"/><path d="M284 220L276 228L265 235L255 240L250 246L251 255L256 269L257 284L250 297L234 304L214 302L196 296L180 290L166 287L152 286L138 285L126 280L118 272L113 263L108 256L100 250L90 244L80 237L71 229L64 220L58 210L53 198L52 186L59 175L77 169L100 169L123 173L140 175L150 174L157 166L167 156L180 149L195 147L209 150L222 155L236 158L252 160L268 164L282 170L291 179L293 190L292 201L289 211L284 220Z"/><path d="M336 220L324 232L309 242L296 251L291 261L294 276L300 297L301 321L288 339L262 347L232 344L204 335L180 327L158 325L136 325L113 323L94 315L83 301L77 286L72 273L61 264L44 256L25 246L9 234L-4 220L-13 204L-19 186L-18 168L-4 152L24 144L60 143L94 148L118 151L132 146L144 134L159 119L180 109L203 109L224 115L243 122L264 126L290 128L318 132L341 141L355 155L358 173L354 190L346 206L336 220Z"/><path d="M385 220L369 236L352 250L339 262L335 277L340 298L347 327L344 357L324 380L289 388L248 383L211 372L180 365L150 364L119 366L87 363L62 350L49 329L44 307L39 289L24 278L-1 268L-30 256L-56 240L-75 220L-87 197L-92 173L-86 150L-63 130L-25 119L21 118L64 123L94 125L113 116L129 99L151 80L180 70L210 72L238 82L263 91L292 95L329 96L369 99L404 110L422 130L424 155L414 180L400 201L385 220Z"/><path d="M430 220L413 240L397 257L386 275L383 295L388 322L393 357L386 392L359 418L314 427L264 421L219 410L180 404L142 406L101 410L60 405L31 386L17 356L14 326L9 304L-11 291L-47 280L-89 266L-126 246L-150 220L-162 191L-163 161L-150 132L-120 109L-72 96L-17 94L33 97L69 96L92 84L114 63L143 42L180 32L217 38L251 51L282 62L321 64L370 62L424 64L469 78L491 105L489 138L471 170L449 197L430 220Z"/><path d="M472 220L457 243L445 265L436 288L434 314L437 346L439 386L426 425L391 454L338 464L280 458L227 448L180 445L133 450L81 455L33 447L-0 420L-13 381L-13 344L-19 318L-47 304L-95 293L-152 277L-199 252L-228 220L-237 185L-231 149L-211 116L-173 90L-118 74L-56 69L0 70L41 66L70 50L99 26L136 4L180 -3L224 6L263 23L301 33L350 32L413 26L482 27L536 45L560 80L551 122L524 161L495 193L472 220Z"/><path d="M514 220L504 247L497 274L491 302L487 333L487 371L483 414L464 456L421 487L361 499L295 496L235 489L180 489L123 498L62 502L6 488L-29 452L-40 403L-38 359L-46 331L-83 317L-148 307L-220 289L-276 258L-306 220L-309 179L-295 138L-267 101L-223 71L-163 51L-97 43L-36 40L11 33L47 14L83 -11L128 -32L180 -35L230 -23L274 -5L320 3L381 -2L459 -13L542 -12L604 12L627 55L610 106L572 153L536 190L514 220Z"/></svg>
+<div class="words"><small>02　/　LIMA, PERÚ</small><h2>Poker<br><i>Rooms.</i></h2>
+<p class="sig-lead">La agenda de póker de Lima.</p>
+<p>Consulta la programación de las salas presenciales de la ciudad. Explora establecimientos, modalidades y horarios desde un solo lugar.</p>
+<span class="sig-mods">NLH · PLO4 · PLO5 · PLO6 · DOUBLE BOARD</span>
+<ul class="sig-feats"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda semanal</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros de juego</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Distritos de Lima</li></ul>
+<a href="/rooms-lima/" data-event="home_directory_click">Explorar directorio ↗</a></div>
+<svg class="sig-pulses" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="trail d" d="M14 86 C30 70 48 62 66 52"/><path class="d" d="M14 86 C30 70 48 62 66 52"/><path class="trail d" d="M30 92 C42 80 54 68 66 52"/><path class="d" d="M30 92 C42 80 54 68 66 52"/><path class="trail d" d="M6 74 C24 66 46 58 66 52"/><path class="d" d="M6 74 C24 66 46 58 66 52"/><path class="trail m" d="M10 96 C24 88 40 74 50 62"/><path class="m" d="M10 96 C24 88 40 74 50 62"/><path class="trail m" d="M90 96 C76 88 60 74 50 62"/><path class="m" d="M90 96 C76 88 60 74 50 62"/></svg>
+<div class="device"><div class="sig-waves" aria-hidden="true"><i></i><i></i><i></i><i class="sig-last"></i></div><div class="radar"></div><figure><img loading="lazy" src="/assets/home/directorio-390.webp" alt="Vista de ejemplo del directorio"><figcaption>Vista de ejemplo</figcaption></figure></div>
 </section>
 <div id="orbit">
 <div id="sky">
 <div class="scenery hall"></div><div class="felt"></div>
-<div class="words space"><small>03　/　CLUBES</small><h2>Póker<br><i>online.</i></h2><p>Hold’em y Omaha. Consulta las plataformas y los horarios de cada club.</p><a href="/online/" data-event="home_online_click">Ver plataformas ↗</a></div>
+<div class="words space"><small>03　/　PÓKER EN LÍNEA</small><h2>Póker<br><i>online.</i></h2><p>Texas Hold’em y Omaha en ClubGG. Consulta los horarios, las modalidades y las condiciones de cada sesión.</p><a href="/online/" data-event="home_online_click">Ver sesiones online ↗</a></div>
 <div class="words games"><small>04　/　CASINO ONLINE</small><h2 id="gameName">Ruleta</h2>
 <div class="switch"><a href="#casino">Ruleta</a><a href="#blackjack">Blackjack</a><a href="#baccarat">Baccarat</a></div>
 <a id="lobby" href="/casino/">Explorar casino ↗</a></div>

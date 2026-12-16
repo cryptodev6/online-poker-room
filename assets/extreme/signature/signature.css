@@ -1,0 +1,159 @@
+/* VOSS Extreme 6.0 · The Signature Experience — home only (body.home). */
+body.home{
+  --sx-obsidian:#020c08;--sx-forest:#053622;--sx-glow:#00a862;--sx-title:#49f59a;--sx-radar:#24e88b;
+  --sx-champagne:#e7c88c;--sx-ivory:#fff9e9;
+}
+
+/* =========================================================
+   01 · MESA PRESENCIAL
+   ========================================================= */
+body.home .live-hero{background:#04070a}
+body.home .live-hero__media img{object-position:64% 44%}
+body.home .live-hero__media::after{background:
+  radial-gradient(ellipse 52% 78% at 12% 52%,rgba(3,5,8,.9) 0%,rgba(3,5,8,.62) 42%,rgba(3,5,8,0) 76%),
+  linear-gradient(0deg,rgba(3,5,8,.94) 0%,rgba(3,5,8,0) 30%),
+  linear-gradient(180deg,rgba(3,5,8,.6) 0%,rgba(3,5,8,0) 16%)}
+
+/* 3D stage: decorative, behind the controls */
+body.home .sig-stage{position:absolute;z-index:0;top:95px;right:0;bottom:0;width:58%;pointer-events:none;contain:strict}
+body.home .sig-canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s ease}
+body.home .sig-stage.is-live .sig-canvas{opacity:1}
+body.home .sig-stage.is-fallback{background:url(signature-fallback.webp) 50% 50%/contain no-repeat}
+body.home .live-hero__inner{z-index:1}
+
+/* Copy (40%) + band (full width, bottom) */
+@media(min-width:941px){
+  body.home .live-hero{padding-bottom:28px;align-items:stretch}
+  body.home .live-hero__inner{display:grid;grid-template-columns:minmax(0,40%) 1fr;grid-template-rows:1fr auto;gap:28px 0;align-items:center;min-height:calc(100svh - 145px - 28px);width:88%}
+  body.home .live-hero__copy{grid-column:1;grid-row:1;align-self:center;padding-top:10px}
+  body.home .live-hero .sig-band{grid-column:1 / -1;grid-row:2}
+  body.home .live-hero__media figcaption{top:118px;bottom:auto}
+}
+body.home .live-hero__eyebrow{color:var(--sx-champagne);letter-spacing:.22em}
+body.home .live-hero h1{font-size:clamp(46px,5.65vw,118px);line-height:.9;letter-spacing:-.07em;
+  background:linear-gradient(100deg,#f7f3e6 0 40%,#ffe0a1 50%,#f7f3e6 60% 100%) 100% 0/260% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:sig-rise .55s cubic-bezier(.2,.75,.25,1) .4s both,sig-sweep 1s ease-out .55s both}
+body.home .live-hero h1 em{color:transparent;
+  background:linear-gradient(100deg,#f2c86e 0 40%,#fff1c8 50%,#f2c86e 60% 100%) 100% 0/260% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;animation:sig-sweep 1s ease-out .7s both}
+@keyframes sig-rise{from{clip-path:inset(100% -6% -12%);transform:translateY(34px)}to{clip-path:inset(-12% -6% -12%);transform:none}}
+@keyframes sig-sweep{from{background-position:100% 0}to{background-position:0 0}}
+body.home .live-hero__lead{font-size:clamp(17px,1.35vw,22px);color:#f3eee0;margin:20px 0 22px}
+body.home .live-hero__actions .line-link{color:var(--sx-champagne);border-color:rgba(231,200,140,.55)}
+
+/* Band = adapted .hero-panel.live-card[data-live-card] */
+body.home .live-hero .hero-panel.sig-band{display:flex;align-items:stretch;width:100%;max-width:none;padding:0;margin:0;border:1px solid rgba(231,200,140,.6);border-radius:3px;
+  background:linear-gradient(100deg,rgba(5,8,8,.74),rgba(12,14,12,.56));backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
+  box-shadow:0 22px 60px rgba(0,0,0,.55),inset 0 1px rgba(255,236,200,.14);overflow:hidden}
+body.home .live-hero .sig-band::after{content:none}
+body.home .sig-band__tag{display:flex;align-items:center;gap:10px;margin:0;padding:0 26px;border-right:1px solid rgba(231,200,140,.28);color:var(--sx-champagne);font:800 11px/1.2 VX,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+body.home .sig-band__tag .pulse-dot{margin:0}
+body.home .sig-band__facts{display:flex;flex:1;margin:0;padding:0;list-style:none;min-width:0}
+body.home .sig-band__facts li{display:flex;flex-direction:column;justify-content:center;padding:14px 26px;border-right:1px solid rgba(231,200,140,.2);min-width:0}
+body.home .sig-band__facts li:last-child{border-right:0}
+body.home .sig-band__facts small{color:#bdb49f;font:700 10px VX,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+body.home .sig-band__facts strong{color:var(--sx-ivory);font:700 clamp(14px,1.05vw,17px)/1.2 VX,Arial,sans-serif;white-space:nowrap}
+body.home .sig-band__act{display:flex}
+body.home .sig-band__act .live-action{display:flex;align-items:center;justify-content:space-between;gap:26px;min-width:250px;min-height:70px;padding:0 26px;margin:0;
+  background:linear-gradient(105deg,#d8fb86,#9ee45e);color:#0a2412;font:850 13px VX,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;transition:filter .2s,gap .2s}
+body.home .sig-band__act .live-action:hover{filter:brightness(1.07);gap:34px}
+body.home .sig-band__act .live-action b{font-size:19px;line-height:1}
+body.home .sig-band__act .live-action:focus-visible{outline:3px solid var(--sx-ivory);outline-offset:-5px}
+
+/* Bridge: lamp ring → radar wave */
+.sig-bridge{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0}
+.sig-bridge__ring{position:absolute;left:0;top:0;border:2px solid #e7c88c;border-radius:50%;will-change:transform}
+.sig-bridge__dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe2a6;box-shadow:0 0 10px 2px rgba(255,200,120,.6);will-change:transform}
+
+@media(max-width:940px){
+  body.home .live-hero__media{height:clamp(300px,47svh,480px)}
+  body.home .live-hero__media img{object-position:66% 40%}
+  body.home .live-hero__media::after{background:linear-gradient(0deg,#04070a 0%,rgba(4,7,10,.55) 26%,rgba(4,7,10,0) 52%),linear-gradient(180deg,rgba(4,7,10,.55),transparent 22%)}
+  body.home .sig-stage{top:85px;left:0;right:0;bottom:auto;width:auto;height:clamp(260px,42svh,440px)}
+  body.home .sig-stage.is-fallback{background-position:50% 70%}
+  body.home .live-hero__inner{width:auto;margin:-34px 40px 0 22px}
+  body.home .live-hero h1{font-size:min(12.2vw,78px)}
+  body.home .live-hero__lead{font-size:16px;margin:8px 0 12px}
+  body.home .live-hero__actions{order:6;margin-top:14px}
+  body.home .live-hero .hero-panel.sig-band{order:5;flex-wrap:wrap;max-width:none}
+  body.home .sig-band__tag{padding:12px 14px 0;border:0;font-size:10px;flex:1 0 100%}
+  body.home .sig-band__facts{flex:1 0 100%;flex-wrap:wrap;padding:6px 14px 12px}
+  body.home .sig-band__facts li{flex-direction:row;align-items:baseline;gap:6px;padding:0 10px 0 0;margin-right:10px;border-right:1px solid rgba(231,200,140,.28)}
+  body.home .sig-band__facts small{margin:0;font-size:9px}
+  body.home .sig-band__facts strong{font-size:13px}
+  body.home .sig-band__act{flex:1 0 100%}
+  body.home .sig-band__act .live-action{width:100%;min-width:0;min-height:50px;padding:0 16px;font-size:12px}
+}
+@media(max-width:380px){body.home .sig-band__facts strong{font-size:12px}body.home .sig-band__facts li{padding-right:7px;margin-right:7px}}
+
+/* =========================================================
+   02 · POKER ROOMS — Lima esmeralda
+   ========================================================= */
+body.home #directorio{--accent:var(--sx-title)}
+body.home #directorio .coast{background-image:linear-gradient(90deg,rgba(2,12,8,.93),rgba(2,12,8,.35) 55%,transparent 78%),url(../coast.webp)}
+body.home #directorio .words small{color:var(--sx-champagne)}
+body.home #directorio .words>a{background:linear-gradient(105deg,var(--sx-title),var(--sx-glow));color:var(--sx-obsidian)}
+body.home #directorio .words>a:hover{box-shadow:0 0 34px rgba(36,232,139,.45)}
+body.home #directorio .sig-lead{font-weight:700;font-size:clamp(18px,1.6vw,26px);margin:22px 0 0;color:var(--sx-ivory)}
+body.home #directorio .sig-lead+p{margin-top:12px}
+body.home .sig-mods{display:block;margin:0 0 18px;color:var(--sx-champagne);font:800 11px/1.6 VX,Arial,sans-serif;letter-spacing:.18em}
+body.home .sig-feats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 24px;padding:0;list-style:none}
+body.home .sig-feats li{display:flex;align-items:center;gap:8px;color:#d9eee0;font:600 13px VX,Arial,sans-serif}
+body.home .sig-feats svg{width:18px;height:18px;flex:none;stroke:var(--sx-radar);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.home #directorio .device figure{outline-color:rgba(36,232,139,.55)}
+body.home #directorio .device figcaption{color:var(--sx-title)}
+body.home #directorio .radar,body.home #directorio .radar:after,body.home #directorio .radar:before{border-color:rgba(36,232,139,.55);box-shadow:0 0 50px rgba(0,168,98,.22),inset 0 0 70px rgba(36,232,139,.16)}
+body.home #directorio .radar:before{background:conic-gradient(transparent 80%,rgba(36,232,139,.28),transparent 100%)}
+body.home .sig-waves{position:absolute;inset:50% auto auto 50%;width:0;height:0;pointer-events:none}
+body.home .sig-waves i{position:absolute;left:0;top:0;width:min(46vw,64svh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid var(--sx-radar);opacity:0;animation:sig-wave 6s cubic-bezier(.2,.6,.3,1) infinite}
+body.home .sig-waves i:nth-child(2){animation-delay:2s}
+body.home .sig-waves i:nth-child(3){animation-delay:4s}
+body.home .sig-waves i.sig-last{animation:none;opacity:calc(var(--sig-out,0) * 1.2);scale:calc(1 + var(--sig-out,0) * 1.4);border-color:#00e889;box-shadow:0 0 40px rgba(0,232,137,.45)}
+@keyframes sig-wave{0%{scale:.25;opacity:.75}100%{scale:1.15;opacity:0}}
+body.home .sig-topo,body.home .sig-pulses{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+body.home .sig-topo{opacity:.55;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 70%);mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 70%)}
+body.home .sig-topo path{fill:none;stroke:rgba(0,168,98,.32);stroke-width:1;vector-effect:non-scaling-stroke}
+body.home .sig-pulses{z-index:1}
+body.home .sig-pulses path{fill:none;stroke:var(--sx-radar);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 97;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(36,232,139,.9));animation:sig-pulse 4.2s linear infinite}
+body.home .sig-pulses path.trail{stroke:rgba(231,200,140,.18);stroke-dasharray:none;filter:none;animation:none}
+body.home .sig-pulses path:nth-of-type(4){animation-delay:1.4s}
+body.home .sig-pulses path:nth-of-type(6){animation-delay:2.8s}
+@keyframes sig-pulse{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+body.home .sig-pulses .m{display:none}
+@media(max-width:940px){
+  body.home .sig-pulses .d,body.home .sig-pulses .m.trail{display:none}body.home .sig-pulses .m{display:inline}
+  body.home #directorio .words p:not(.sig-lead){display:none}
+  body.home #directorio .sig-lead{font-size:16px;margin-top:10px}
+  body.home .sig-mods{font-size:9px;margin:10px 0 10px;letter-spacing:.14em}
+  body.home .sig-feats{gap:6px 14px;margin:0 0 14px}
+  body.home .sig-feats li{font-size:12px}
+  body.home .sig-waves i{width:min(92vw,46svh)}
+}
+@media(max-height:700px) and (max-width:940px){body.home .sig-feats{display:none}}
+
+/* =========================================================
+   03 · PÓKER ONLINE — Emerald Planet
+   ========================================================= */
+body.home #sky{background:radial-gradient(ellipse at 74% 50%,#007947 0%,#063c25 24%,#021a10 47%,#010805 74%)}
+body.home #sky:before{background:linear-gradient(#010805,transparent 18%,transparent 78%,#010805)}
+body.home .space{--accent:#52ffab}
+body.home .space small{color:#e7c88c}
+body.home .space>a{color:#01140b}
+body.home #planet{filter:drop-shadow(0 0 22px rgba(0,232,137,.55))}
+body.home .sig-space{position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden;
+  opacity:calc(1 - (var(--ruby,0) - .55) * 2.6)}
+body.home .sig-space canvas{position:absolute;inset:-6%;width:112%;height:112%}
+body.home .sig-space .far{animation:sig-drift 90s ease-in-out infinite alternate}
+body.home .sig-space .near{animation:sig-drift2 60s ease-in-out infinite alternate}
+@keyframes sig-drift{to{transform:translate(-3%,2%) scale(1.04)}}
+@keyframes sig-drift2{to{transform:translate(2.5%,-2%)}}
+@media(max-width:940px){body.home #sky{background:radial-gradient(ellipse at 50% 68%,#007947 0%,#063c25 24%,#021a10 47%,#010805 74%)}}
+
+/* Reduced motion: final poses, no drifting layers */
+@media(prefers-reduced-motion:reduce){
+  body.home .live-hero h1,body.home .live-hero h1 em{animation:none;background-position:0 0}
+  body.home .sig-waves i:not(.sig-last),body.home .sig-pulses path{animation:none}
+  body.home .sig-pulses path:not(.trail){stroke-dasharray:none;opacity:.35}
+  body.home .sig-space canvas,.sig-bridge{animation:none}
+}
