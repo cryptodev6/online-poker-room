@@ -8,36 +8,34 @@
     // First-party integration point. Does not assume GA, Meta Pixel or a sale.
     window.dispatchEvent(new CustomEvent('voss:analytics', { detail:{event, ...fields} }));
   };
-  const checkout = (typeof cfg.checkoutUrl === 'string' && /^https:\/\//i.test(cfg.checkoutUrl.trim())) ? cfg.checkoutUrl.trim() : '';
-  const whatsapp = /^\d{8,15}$/.test(cfg.whatsappNumber || '')
-    ? `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(cfg.messages?.launch || 'Hola, quisiera solicitar El juego detrás del juego.')}` : '';
-  document.querySelectorAll('[data-purchase]').forEach(el => {
-    const origin = el.dataset.purchase;
-    if (checkout) {
-      el.href = checkout;
-      el.target = '_blank';
-      el.rel = 'noopener noreferrer';
-      el.setAttribute('aria-label', `Continuar al checkout del libro desde ${origin} (abre otra pestaña)`);
-      if (origin === 'offer') el.firstChild.textContent='Adquirir el libro ';
-    } else if (whatsapp) {
-      el.href = whatsapp;
-      el.target = '_blank';
-      el.rel = 'noopener noreferrer';
-      el.setAttribute('aria-label', `Solicitar el libro por WhatsApp desde ${origin} (abre otra pestaña; no realiza un pago)`);
-    } else {
-      el.href = '#novedades';
-      el.setAttribute('aria-label', 'Consultar detalles del libro; compra no configurada');
+  const params = new URLSearchParams(window.location.search);
+  const attribution = {};
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+    const value = params.get(key);
+    if (value) attribution[key] = value.slice(0, 160);
+  }
+  const validNumber = /^\d{8,15}$/.test(cfg.whatsappNumber || '');
+  document.querySelectorAll('[data-purchase]').forEach(link => {
+    const origin = link.dataset.purchase;
+    const message = cfg.messages?.[origin];
+    if (validNumber && message) {
+      link.href = 'https://wa.me/' + cfg.whatsappNumber + '?text=' + encodeURIComponent(message);
     }
-    el.addEventListener('click', () => track(checkout ? 'checkout_start' : 'purchase_inquiry', { origin, price_usd:27, destination: checkout ? 'checkout' : whatsapp ? 'whatsapp' : 'offer' }));
-  });
-  document.querySelectorAll('[data-contact]').forEach(el => {
-    el.addEventListener('click', () => track('contact_click', {origin:el.dataset.contact || 'generic'}));
+    link.addEventListener('click', () => track('purchase_inquiry', {
+      origin,
+      destination: 'whatsapp',
+      variant: cfg.campaign,
+      price_usd: cfg.priceUsd,
+      price_pen: cfg.pricePen,
+      regular_price_usd: cfg.regularPriceUsd,
+      ...attribution
+    }));
   });
   document.querySelectorAll('[data-track]').forEach(el => {
     el.addEventListener('click', () => track(el.dataset.track, {href:el.getAttribute('href')}));
   });
   document.querySelectorAll('.part__trigger').forEach((el,i) => {
-    el.addEventListener('click', () => track('chapter_part_toggle', { part:i+1, will_open: el.getAttribute('aria-expanded') === 'false' }));
+    el.addEventListener('click', () => track('chapter_part_toggle', { part:i+1, will_open: el.getAttribute('aria-expanded') === 'true' }));
   });
   document.querySelectorAll('.faq details').forEach((details,i) => {
     details.addEventListener('toggle', () => {if (details.open) track('faq_open', {number:i+1});});
@@ -59,20 +57,46 @@
     range.addEventListener('change', () => track('ev_scenario_changed',{ bluff_pct:Number(range.value), call_ev:Number((Number(range.value)/100*700-200).toFixed(1)) }));
     update();
   }
-  const floating = $('#mobile-purchase'), hero = $('#inicio'), footer = $('.site-footer');
-  if (floating && hero && footer) {
-    let ticking = false;
-    const visible = () => {
-      ticking=false;
-      const afterHero = hero.getBoundingClientRect().bottom < window.innerHeight*.66;
-      const beforeOfferEnd = footer.getBoundingClientRect().top > window.innerHeight * .4;
-      const keyboardUp = !!(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-      floating.classList.toggle('is-visible', afterHero && beforeOfferEnd && !keyboardUp);
-    };
-    const request=() => {if(!ticking){ticking=true;requestAnimationFrame(visible);}};
-    window.addEventListener('scroll', request, {passive:true});
-    window.addEventListener('resize', request, {passive:true});
-    document.addEventListener('focusin',request); document.addEventListener('focusout',request);
-    visible();
+  const dock = $('#mobile-purchase');
+  const heroLink = $('[data-purchase="hero"]');
+  const header = $('.site-header');
+  const footer = $('.site-footer');
+  if (!dock || !heroLink || !header || !footer) return;
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const menu = $('.menu-toggle');
+  const inlineLinks = [...document.querySelectorAll('main [data-purchase]')].filter(link => link !== heroLink);
+  let scheduled = false;
+
+  function updateDock() {
+    scheduled = false;
+    if (!mobile.matches || menu?.getAttribute('aria-expanded') === 'true' ||
+        document.activeElement?.matches('textarea, select, input:not([type="range"]), [contenteditable="true"]')) {
+      dock.hidden = true;
+      return;
+    }
+    const top = header.getBoundingClientRect().bottom;
+    const bottom = window.innerHeight;
+    const heroPassed = heroLink.getBoundingClientRect().bottom <= top;
+    const footerVisible = footer.getBoundingClientRect().top < bottom;
+    const inlineVisible = inlineLinks.some(link => {
+      const box = link.getBoundingClientRect();
+      return Math.min(box.bottom, bottom) - Math.max(box.top, top) >= 28;
+    });
+    dock.hidden = !heroPassed || footerVisible || inlineVisible;
   }
+  function scheduleDock() {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(updateDock);
+    }
+  }
+  window.addEventListener('scroll', scheduleDock, { passive: true });
+  window.addEventListener('resize', scheduleDock);
+  window.addEventListener('pageshow', scheduleDock);
+  document.addEventListener('focusin', scheduleDock);
+  document.addEventListener('focusout', scheduleDock);
+  document.addEventListener('click', scheduleDock);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') scheduleDock(); });
+  document.addEventListener('toggle', scheduleDock, true);
+  updateDock();
 })();

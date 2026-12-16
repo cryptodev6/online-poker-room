@@ -519,3 +519,15 @@ h2 em, h1 em { color: var(--brass); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Mobile FAQ contrast over the photographic background. */
+@media (max-width: 800px) {
+  section.faq .faq-list details > summary,
+  section.faq .faq-list details[open] > summary {
+    color: #f5eee4 !important;
+  }
+
+  section.faq .faq-list details > p {
+    color: #e1e6dc !important;
+  }
+}

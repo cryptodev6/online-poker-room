@@ -130,21 +130,6 @@
     outcome.innerHTML = "<span>DESPUÉS DEL RIVER</span>El 5♠ completa el color del rival. Perdiste el bote. La siguiente decisión no tiene que intentar recuperarlo.";
   });
 
-  // Contact links use one confirmed destination and contextual messages.
-  const config = window.vossConfig;
-  document.querySelectorAll('[data-contact]').forEach(link => {
-    const message = config?.messages[link.dataset.contact];
-    if (!/^\d{8,15}$/.test(config?.whatsappNumber || '') || !message) {
-      link.removeAttribute('href');
-      link.setAttribute('aria-disabled', 'true');
-      return;
-    }
-    link.href = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(message)}`;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', `${link.textContent.trim()} por WhatsApp (abre otra pestaña)`);
-  });
-
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
       menuToggle.setAttribute('aria-expanded', 'false');
@@ -164,16 +149,10 @@
   const artCaption = document.querySelector('.art-caption');
   const cards = [...document.querySelectorAll('[data-frame]')];
   const progress = document.querySelector('.reading-progress span');
-  const heroPhoto = document.querySelector('.hero-photo');
-  const hero = document.querySelector('.hero');
   let scheduled = false;
   function updateScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    if (!reducedMotion.matches && innerWidth > 900) {
-      const rect = hero.getBoundingClientRect();
-      if (rect.bottom > 0) heroPhoto.style.transform = `translate3d(0,${Math.min(scrollY * .12, 90)}px,0) scale(1.08)`;
-    } else heroPhoto.style.transform = 'none';
     let active = 0;
     cards.forEach((card,index) => {if(card.getBoundingClientRect().top < innerHeight * .56) active = index;});
     journeyImages.forEach((image,index) => image.classList.toggle('is-active', index === active));

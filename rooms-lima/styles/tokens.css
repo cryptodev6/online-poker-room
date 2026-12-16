@@ -1,0 +1,111 @@
+/*
+  VOSS Rooms — design tokens.
+  Single source for colour, type, spacing, radius and motion.
+  Components must use these variables instead of literal values.
+*/
+:root {
+  color-scheme: dark;
+
+  /* Colour — surfaces (forest green dominates) */
+  --bg-primary: #070c0a;
+  --bg-secondary: #0b1510;
+  --surface-primary: #101d16;
+  --surface-secondary: #14241b;
+  --surface-elevated: #192c21;
+  --border-subtle: #24372c;
+  --border-strong: #335041;
+
+  /* Colour — brand */
+  --lime: #b7ed68;
+  --lime-pressed: #a3dc52;
+  --lime-ink: #0c1a07; /* text on lime */
+  --lime-tint: rgba(183, 237, 104, 0.12);
+  --gold: #c9ac72;
+  --gold-tint: rgba(201, 172, 114, 0.12);
+
+  /* Colour — text */
+  --text-primary: #f3f5f0;
+  --text-secondary: #a4b2a9;
+  --text-muted: #8a9b90; /* slightly lifted from #87978D for AA on surface-elevated */
+
+  /* Colour — semantic states (always paired with text + icon) */
+  --state-published: #a4b2a9;
+  --state-confirmed: #b7ed68;
+  --state-started: #8fd3c7;
+  --state-live: #b7ed68;
+  --state-pending: #e9be72;
+  --state-modified: #c9ac72;
+  --state-cancelled: #ee9292;
+  --state-none: #87978d;
+  --warning: #e9be72;
+  --error: #ee9292;
+
+  /* Typography */
+  --font-display: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-title: 1.75rem;      /* 28 */
+  --fs-section: 1.3125rem;  /* 21 */
+  --fs-time: 1.3125rem;     /* 21 */
+  --fs-name: 1.0625rem;     /* 17 */
+  --fs-body: 0.9375rem;     /* 15 */
+  --fs-secondary: 0.84375rem; /* 13.5 */
+  --fs-label: 0.78125rem;   /* 12.5 */
+
+  /* Spacing (multiples of 4) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --gutter: 16px;
+
+  /* Radius */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* Layout */
+  --header-h: 60px;
+  --tabbar-h: 64px;
+  --content-max: 1180px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-select: 120ms;
+  --t-date: 180ms;
+  --t-section: 180ms;
+  --t-expand: 200ms;
+  --t-detail: 240ms;
+  --t-photo: 250ms;
+  --t-sheet: 260ms;
+
+  /* Elevation (depth by surface contrast, shadows kept soft) */
+  --shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.025) inset;
+}
+
+@media (min-width: 400px) {
+  :root { --gutter: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-select: 0ms;
+    --t-date: 0ms;
+    --t-section: 0ms;
+    --t-expand: 0ms;
+    --t-detail: 0ms;
+    --t-photo: 0ms;
+    --t-sheet: 0ms;
+  }
+}

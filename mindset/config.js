@@ -1,14 +1,19 @@
-/* Edición comercial: enlaces de compra sólo se activan si existe checkoutUrl real. */
+// Los enlaces de index.html incluyen el mismo texto de respaldo para navegar sin JavaScript.
 window.vossConfig = Object.freeze({
-  whatsappNumber: "573007068986",
-  checkoutUrl: "", // URL HTTPS del checkout real. Vacío = solicitud por WhatsApp.
-  launchPriceUsd: 27,
-  messages: Object.freeze({
-    hero: "Hola, quiero saber cómo adquirir El juego detrás del juego por US$27 y confirmar el formato de entrega.",
-    concept: "Hola, me interesa el libro sobre mentalidad y psicología del jugador de póker.",
-    content: "Hola, quisiera consultar los capítulos sobre tilt, varianza, banca y mentalidad de El juego detrás del juego.",
-    excerpt: "Hola, leí la muestra del libro y quisiera saber cómo adquirirlo.",
-    launch: "Hola, quisiera solicitar El juego detrás del juego por US$27. ¿Qué formato y condiciones de entrega están disponibles?",
-    closing: "Hola, quiero consultar cómo adquirir El juego detrás del juego por US$27."
-  })
+  "whatsappNumber": "573007068986",
+  "campaign": "black_friday_2026",
+  "priceUsd": 17,
+  "pricePen": 60,
+  "regularPriceUsd": 57,
+  "messages": {
+    "hero": "Hola, vi el libro a US$17. ¿Cómo lo pido?",
+    "nav": "Hola, ¿me pasas info del libro?",
+    "story": "Hola, me enganchó lo de Daniel. ¿Cómo pido el libro?",
+    "content": "Hola, vi el índice. ¿Cómo consigo el libro?",
+    "excerpt": "Hola, leí lo de Sergio. Quiero el libro.",
+    "offer": "Hola, quiero el libro con la promo de Black Friday.",
+    "faq": "Hola, ¿cómo pago y recibo el libro?",
+    "closing": "Hola, quiero leer el libro completo. ¿Cómo lo pido?",
+    "sticky": "Hola, ¿sigue la promo del libro?"
+  }
 });
