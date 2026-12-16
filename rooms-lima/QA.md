@@ -1,4 +1,57 @@
-# QA — VOSS Rooms Lima v1.0.0
+# QA — VOSS Rooms Lima
+
+## V2.0.0 «Obsidian Glass» — 15–16 dic 2026
+
+Herramientas: Chrome de escritorio (Playwright con emulación móvil), axe-core, Lighthouse 12. **No se probó en un iPhone físico, en Safari real ni en navegadores integrados de redes sociales**: todo es emulación de Chrome.
+
+### Compilación
+El proyecto no tiene proceso de compilación ni suite de pruebas propia; las pruebas se ejecutaron con scripts externos al repositorio.
+
+### Calendario intacto
+Huella de estilos calculados y geometría de 25 elementos del calendario (cabecera del día, selector semanal, calendario mensual, sus botones) en 390×844 y 1440×900, antes y después: **1.254 propiedades comparadas, 0 diferencias**. Los selectores `.dayhead*`, `.week*`, `.day*`, `.month*`, `.mday*` no aparecen en `glass.css`.
+
+### Pruebas funcionales (69/69 superadas)
+Además de las pruebas V1 (fecha de Lima con el dispositivo en Tokio, navegación semanal y mensual, teclado del calendario, búsqueda, carrusel y ampliación, estados vacíos, WhatsApp con sala y fecha, medianoche con reloj simulado, caducidad de confirmaciones, sin conexión, página principal intacta):
+
+| Área | Comprobación | Resultado |
+|---|---|---|
+| Filtros | No aparecen Torneos/Cash; chips NLH · PLO4 · PLO5 · PLO6 · Double Board | ✅ |
+| Filtros | NLH (3 de 8); NLH + PLO6 multiselección (4); Double Board (1); «Todas» restablece | ✅ |
+| Filtros | NLH + Miraflores combinados, contador coincide, se conservan al volver de la ficha | ✅ |
+| Filtros | PLO6 + Double Board → «Prueba con otros filtros.» | ✅ |
+| Identidad | Logotipo de agenda 62 px con luz de color de identidad; sin «Demo» por tarjeta; aviso global visible | ✅ |
+| Cristal | Toque: compresión y luz en el punto de contacto; un desplazamiento la libera; el toque navega | ✅ |
+| Cristal | Escritorio: la luz sigue al cursor y la tarjeta se eleva 2 px | ✅ |
+| Navegación | Barra flotante a 16 px de los bordes; indicador se desplaza a Salas en la ficha; se aparta con el teclado y vuelve | ✅ |
+| Ficha | «El equipo» con 4 campos (Sala Alameda), 1 campo (Vértice), omitida si no hay datos (Salón Uno) | ✅ |
+| Movimiento | Luz ambiental animada; en pausa con la página oculta; estática con «reducir movimiento» | ✅ |
+
+### Accesibilidad (axe-core)
+0 infracciones en agenda, directorio, ficha con y sin foto, Más, panel de filtros, calendario y ampliación. (Se detectó y corrigió una lista de definiciones mal formada en «El equipo».)
+
+### Resoluciones
+375×667, 375×812, 390×844, 393×852, 402×874, 430×932, 768×1024, 1024×768, 1440×900 y 1920×1080 en las 4 vistas: sin desbordamiento horizontal, sin destinos táctiles < 32 px y sin contenido tapado por la barra flotante.
+
+### Rendimiento (Lighthouse móvil, limitación simulada, servidor local; datos de laboratorio)
+
+| Vista | Rendimiento | Accesibilidad | Buenas prácticas | SEO* | LCP | CLS |
+|---|---|---|---|---|---|---|
+| Agenda | 97 | 100 | 100 | 66 | 2,4 s | 0,002 |
+| Salas | 91 | 100 | 100 | 66 | 3,5 s | 0 |
+| Ficha | 94 | 100 | 100 | 66 | 2,9 s | 0 |
+| Más | 90–94 | 100 | 100 | 66 | 1,4–3,1 s | 0–0,172 |
+
+* SEO 66 solo por `noindex` intencionado mientras haya datos ficticios.
+Más: en 2 de 3 ejecuciones el cambio de fuente de Google Fonts («Web font loaded») desplaza el bloque de texto (CLS 0,172). Se corregiría alojando las fuentes en el sitio con métricas de respaldo ajustadas; no se cambió la pila tipográfica para no alterar el calendario.
+Respecto a V1, el LCP subió entre 0,1 y 0,4 s en Salas y Ficha.
+
+### Limitaciones V2
+- Efectos de cristal verificados solo en Chrome. Safari soporta `backdrop-filter` con prefijo y `mask` (incluidos), pero falta comprobarlo en un iPhone real, en especial la fluidez de la luz ambiental y el desenfoque de la barra flotante.
+- Las capturas de página completa muestran la parte inferior más oscura: la luz ambiental es fija respecto a la pantalla, como en el dispositivo.
+
+---
+
+## V1.0.0 (histórico)
 
 Fecha de las pruebas: 15 de diciembre de 2026 (noche, hora de Lima).
 Entorno: Windows 11, Chrome de escritorio (headless) controlado con Playwright; servidor local `rooms-lima/tools/serve.mjs`.

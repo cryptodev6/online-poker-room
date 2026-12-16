@@ -1,0 +1,51 @@
+PASS route / @1440: status 200 overflow 0 errors []
+PASS route / @390: status 200 overflow 0 errors []
+PASS route /online/ @1440: status 200 overflow 0 errors []
+PASS route /online/ @390: status 200 overflow 0 errors []
+PASS route /private-game/ @1440: status 200 overflow 0 errors []
+PASS route /private-game/ @390: status 200 overflow 0 errors []
+PASS route /rooms-lima/ @390: status 200 overflow 0 errors []
+PASS route /mindset/ @390: status 200 overflow 0 errors []
+FAIL route /coaching/ @390: status 200 overflow 0 errors ["404 http://localhost:8080/coaching/poker-coaching-session.png","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+PASS route /payment/ @390: status 200 overflow 0 errors []
+PASS GET /online redirects to /online/ (http://localhost:8080/online/)
+PASS legacy /#acceso -> http://localhost:8080/online/#acceso (target exists true); back -> http://localhost:8080/rooms-lima/#/
+PASS legacy /#mesas -> http://localhost:8080/online/#mesas (target exists true); back -> http://localhost:8080/rooms-lima/#/
+PASS legacy /#horarios -> http://localhost:8080/online/#horarios (target exists true); back -> http://localhost:8080/rooms-lima/#/
+PASS legacy /#juego-privado stays on in-person hero (http://localhost:8080/#juego-privado, h1 "Los viernes en VOSS.")
+PASS reload keeps /#juego-privado (no loop)
+PASS home title: VOSS Poker | Mesa de los viernes y agenda de póker en Lima
+PASS menu order Mesa de los viernes>/private-game/ | Directorio de mesas>/rooms-lima | Online>/online/ | Libro>/mindset | Coaching>/coaching/
+PASS logo -> /
+PASS no "Rooms Lima"/"VOSS Rooms" visible on home
+PASS no "Rooms" in home aria-labels
+PASS home: no book popup, no scroll lock {"open":false,"any":0,"ov":"visible"}
+PASS home section order strip>nav>hero>directory>online>book>author>footer 0,844,1621,2101,2841,3477
+PASS book CTA -> /mindset
+PASS Coaching only in menu
+PASS no /payment link on home
+PASS strip animates (ticker), track aria-hidden, single SR text: {"bg":"rgb(189, 241, 110)","anim":"ticker","hidden":"true","sr":"VOSS POKER. VIERNES EN LIMA. MESA PRESENCIAL. PROGRAMACIÓN POR CONFIRMAR."}
+PASS strip pause button: paused|true
+PASS reduced motion: strip static, pause hidden (none|none)
+PASS bar hidden at top (card action in view)
+PASS bar visible after card action leaves view
+PASS bar fixed at bottom {"bottom":844,"h":63,"txt":"VIERNES EN LIMA · HORARIO POR CONFIRMAR MESA PRESENCIAL VER DETALLES →"}
+PASS bar hidden while menu open
+PASS bar back after closing menu
+PASS bar hidden over footer
+PASS hidden bar is inert
+PASS state none (no sessions): none | card "MESA DE LOS VIERNES 01 / PRESENCIAL VIERNES EN LIMA HORARIO POR CONFIRMAR Anfitrión Alexander Voss Ciudad Lima, Perú MESA PRESENCIAL PRÓXIMA" | bar " VIERNES EN LIMA · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state confirmed + verified channel: confirmed | card "PRÓXIMA SESIÓN 01 / PRESENCIAL VIERNES 18 DIC. 20:00 HORA DE LIMA Distrito Miraflores Anfitrión Alexander Voss NLH PLO4 ENTRADA MÍNIMA NLH S" | bar " VIERNES 18 DIC. · 20:00 LIMA · MÍN. S/ 300 NLHNLH + PLO4 PEDIR ASIENTO ↗" | href https://wa.me/573007068986?text=Hola, quiero consultar disponibilidad para la mesa presencial de VOSS del vier
+PASS /private-game/ card reads same source: PRÓXIMA SESIÓN 01 / PRESENCIAL VIERNES 18 DIC. 20:00 HORA DE LIMA Distrito Miraf
+PASS state confirmed, channel NOT verified: confirmed | card "PRÓXIMA SESIÓN 01 / PRESENCIAL VIERNES 18 DIC. 20:00 HORA DE LIMA Anfitrión Alexander Voss MESA PRESENCIAL CONDICIONES POR CONFIRMAR VER DET" | bar " VIERNES 18 DIC. · 20:00 LIMAMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state pending: pending | card "PRÓXIMA SESIÓN · POR CONFIRMAR 01 / PRESENCIAL VIERNES 18 DIC. HORARIO POR CONFIRMAR Anfitrión Alexander Voss MESA PRESENCIAL CONDICIONES PO" | bar " VIERNES 18 DIC. · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state expired (past Friday): none | card "MESA DE LOS VIERNES 01 / PRESENCIAL VIERNES EN LIMA HORARIO POR CONFIRMAR Anfitrión Alexander Voss Ciudad Lima, Perú MESA PRESENCIAL PRÓXIMA" | bar " VIERNES EN LIMA · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state expired today by end time: none | card "MESA DE LOS VIERNES 01 / PRESENCIAL VIERNES EN LIMA HORARIO POR CONFIRMAR Anfitrión Alexander Voss Ciudad Lima, Perú MESA PRESENCIAL PRÓXIMA" | bar " VIERNES EN LIMA · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state cancelled: none | card "MESA DE LOS VIERNES 01 / PRESENCIAL VIERNES EN LIMA HORARIO POR CONFIRMAR Anfitrión Alexander Voss Ciudad Lima, Perú MESA PRESENCIAL PRÓXIMA" | bar " VIERNES EN LIMA · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS state Friday with online + in-person: confirmed | card "PRÓXIMA SESIÓN 01 / PRESENCIAL VIERNES 18 DIC. 21:00 HORA DE LIMA Anfitrión Alexander Voss NLH ENTRADA MÍNIMA NLH S/ 200 CONSULTAR DISPONIBI" | bar " VIERNES 18 DIC. · 21:00 LIMA · MÍN. S/ 200 NLHNLH PEDIR ASIENTO ↗" | href https://wa.me/573007068986?text=Hola, quiero consultar disponibilidad para la mesa presencial de VOSS del vier
+PASS state Friday with ONLY an online session: none | card "MESA DE LOS VIERNES 01 / PRESENCIAL VIERNES EN LIMA HORARIO POR CONFIRMAR Anfitrión Alexander Voss Ciudad Lima, Perú MESA PRESENCIAL PRÓXIMA" | bar " VIERNES EN LIMA · HORARIO POR CONFIRMARMESA PRESENCIAL VER DETALLES →" | href http://localhost:8080/private-game/
+PASS Lima time shown for a visitor in Asia/Tokyo
+PASS /online keeps original experience: {"dialog":false,"strip":"rgb(189, 241, 110)","bg":"url(\"http://localhost:8080/assets/hero-rooftop-v2.png\")","card":" PRÓXIMA SESIÓN\n01 / ONLINE","canon":"https://vosspoker.org/online/","brand":"/","tz":6,"demo":true,"faq":true,"club":"CLUB ID / COPIAR\n526745 ⧉","platformsHidden":true,"priv":"Voss Poker / PRIVATE GAME\n\nALGUNAS MESAS\nTRASCIENDEN\nLA PANT"}
+PASS /rooms-lima title "Directorio de mesas presenciales | VOSS Poker", no old name visible
+
+48 passed, 1 failed

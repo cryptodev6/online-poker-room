@@ -1,10 +1,10 @@
 /* Fuente y vista desacopladas: el futuro backend solo sustituye la fuente. */
 const CRYPTO_ICON = Object.freeze({
-  BTC: "/assets/crypto-icons.svg#BTC",
-  ETH: "/assets/crypto-icons.svg#ETH",
-  SOL: "/assets/crypto-icons.svg#SOL",
-  USDT: "/assets/crypto-icons.svg#USDT",
-  LTC: "/assets/crypto-icons.svg#LTC"
+  BTC: "/casino/assets/crypto-icons.svg#BTC",
+  ETH: "/casino/assets/crypto-icons.svg#ETH",
+  SOL: "/casino/assets/crypto-icons.svg#SOL",
+  USDT: "/casino/assets/crypto-icons.svg#USDT",
+  LTC: "/casino/assets/crypto-icons.svg#LTC"
 });
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

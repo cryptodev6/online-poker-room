@@ -40,7 +40,13 @@ export const rooms = [
     zone: "Miraflores centro",
     reference: "Referencia próxima al parque central.",
     description: "Descripción editorial breve (2–3 frases).",
-    modalities: ["nlh", "plo"],
+    modalities: ["nlh", "plo4"],
+    doubleBoard: false,
+    accent: "champagne",
+    team: {
+      organizer: "Club Ejemplo",
+      dealer: "Dealers de la casa",
+    },
     services: {
       accessibility: "Acceso a nivel de calle.",
     },
@@ -57,10 +63,26 @@ Campos obligatorios: `id`, `slug`, `name`, `district`. El resto es opcional: si 
 - `status`: `"revisado"`, `"pendiente"` (muestra «Esta información está pendiente de revisión.») o `"sin-informacion"`.
 - Los distritos del directorio se generan solos a partir de las salas: no hay que darlos de alta.
 
+### Color de identidad (`accent`)
+
+Genera la luz difusa alrededor del logotipo y un reflejo suave sobre su tarjeta. Representa **solo la identidad gráfica** del establecimiento: no indica horarios, ocupación ni disponibilidad.
+
+- Valores preparados: `champagne`, `esmeralda`, `petroleo`, `plata`, `burdeos`, `amatista`, `ambar` (lista `ACCENTS` en `catalog.js`).
+- También acepta un color propio: `accent: "#3a7bd5"`.
+- Sin `accent` (o con un valor no válido) se usa la luz esmeralda neutra (`DEFAULT_ACCENT`).
+
+### El equipo (`team`)
+
+Sección opcional de la ficha. Campos: `organizer` (Organizador), `dealer` (Dealer), `staff` (Equipo de atención), `hospitality` (Hospitalidad).
+
+- Escribe solo **nombres públicos, marcas o seudónimos autorizados**. No publiques nombres personales sin autorización expresa.
+- Un campo vacío u omitido no se muestra; si no hay ninguno, la sección entera desaparece.
+
 ## 2. Cambiar un logotipo
 
 1. Guarda el logotipo **cuadrado** en la carpeta de la sala: `logo.svg` (ideal) o `logo.webp`/`logo.png` de 256 × 256 px.
-2. Actualiza `logo:` con la ruta. Si escribes `logo: null`, se muestra un monograma con las iniciales (identidad tipográfica de respaldo).
+2. Actualiza `logo:` con la ruta. Si escribes `logo: null`, se muestra un monograma con las iniciales (identidad tipográfica de respaldo) dentro del mismo soporte de cristal.
+   Recomendación: fondo **transparente** y unos márgenes interiores del 8–10 %, para que el soporte de cristal y la luz de identidad lo enmarquen.
 3. Usa solo logotipos entregados o autorizados por el establecimiento.
 
 ## 3. Sustituir fotografías
@@ -107,8 +129,8 @@ En `export const schedule = [ … ];`. Cada horario necesita un `id` único y el
 **Un día concreto:**
 
 ```js
-{ id: "club-ejemplo-torneo-20dic", roomId: "club-ejemplo", date: "2026-12-20", start: "20:00",
-  category: "torneo", modality: "nlh", title: "Torneo de fin de semana",
+{ id: "club-ejemplo-omaha-20dic", roomId: "club-ejemplo", date: "2026-12-20", start: "20:00",
+  modalities: ["plo4", "plo5"], doubleBoard: true, title: "Omaha Double Board",
   description: "Texto oficial publicado por el establecimiento.",
   source: { type: "sala-oficial" }, verification: "publicado",
   updatedAt: "2026-12-15T18:20:00-05:00" },
@@ -119,7 +141,7 @@ En `export const schedule = [ … ];`. Cada horario necesita un `id` único y el
 ```js
 { id: "club-ejemplo-cash", roomId: "club-ejemplo", weekdays: [2, 4, 6], start: "19:00",
   validFrom: "2026-12-01", validUntil: "2027-01-31",
-  category: "cash", modality: "nlh", title: "Mesas de cash",
+  modalities: ["nlh"], title: "Mesa de NLH",
   source: { type: "sala-oficial" }, verification: "confirmado",
   updatedAt: "2026-12-15T18:20:00-05:00" },
 ```
@@ -138,14 +160,19 @@ En `export const schedule = [ … ];`. Cada horario necesita un `id` único y el
 
 No existe hora de cierre: no se publica.
 
-## 7. Modificar modalidades y categorías
+## 7. Modificar modalidades y formato
+
+VOSS Rooms publica una sola categoría de programación, **mesas de cash**, por eso no hay campo de categoría.
 
 Las listas válidas están al principio de `catalog.js`:
 
-- `CATEGORIES`: `torneo`, `cash`.
-- `MODALITIES` (nombre largo) y `MODALITIES_SHORT` (nombre corto para la agenda): `nlh`, `plo`, `plo5`, `mixtos`.
+- `MODALITIES` (etiqueta corta) y `MODALITIES_LONG` (nombre completo): `nlh` (NLH), `plo4` (PLO4), `plo5` (PLO5), `plo6` (PLO6).
+- Un horario puede tener **varias** modalidades: `modalities: ["nlh", "plo4"]`.
+- **Double Board** no es una modalidad sino una característica del formato: `doubleBoard: true` en el horario (y, si la sala lo ofrece habitualmente, también en la sala).
 
-Para añadir una modalidad nueva, añade la misma clave en **ambas** listas, por ejemplo `short: "Short Deck"` en `MODALITIES` y `short: "Short Deck"` en `MODALITIES_SHORT`. Luego úsala en `modalities: [...]` de la sala y en `modality:` de los horarios. El filtro la incluye automáticamente.
+Filtros: las modalidades se combinan con «o» (NLH + PLO6 muestra las mesas que ofrecen cualquiera de las dos) y Double Board con «y» (solo mesas Double Board de las modalidades elegidas). Solo aparecen como filtro las modalidades que tienen horarios.
+
+Para añadir una modalidad nueva, añade la misma clave en `MODALITIES` y `MODALITIES_LONG` y úsala en `modalities`. El campo antiguo `modality: "nlh"` (una sola) sigue aceptándose.
 
 ## 8. Registrar una fuente
 
@@ -197,9 +224,9 @@ Los textos de los mensajes están en `messages`. `{sala}` y `{fecha}` se sustitu
 ## 11. Eliminar todos los datos de demostración
 
 1. En `data/catalog.js`, cambia `export const INCLUDE_DEMO = true;` por `false`.
-   Desaparecen las 6 salas ficticias, sus horarios y confirmaciones, y las etiquetas «Demo».
+   Desaparecen las 6 salas ficticias, sus horarios y confirmaciones, y el aviso «Entorno de demostración» de la cabecera.
 2. (Opcional) Borra `data/demo.js`, las carpetas `assets/rooms/*-demo*` y `assets/rooms/demo-uno`, y las imágenes de `assets/placeholders/` que no uses.
 3. Cuando el catálogo tenga datos reales, en `index.html` cambia `noindex, nofollow` por `index, follow`.
-4. Sube el número `?v=1.0.0` en `index.html` (por ejemplo a `1.0.1`) para que los navegadores descarguen la versión nueva.
+4. Sube el número `?v=2.0.0` en `index.html` (por ejemplo a `2.0.1`) para que los navegadores descarguen la versión nueva.
 
 Si `INCLUDE_DEMO = false` y aún no hay salas reales, la agenda muestra «Aún no hay horarios publicados para esta fecha.» y el directorio «Aún no hay establecimientos publicados.»: la página sigue funcionando.

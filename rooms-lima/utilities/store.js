@@ -8,7 +8,21 @@ import { isoWeekday, isValidISODate } from "./time.js";
 import { normalize } from "./text.js";
 
 const REQUIRED_ROOM = ["id", "slug", "name", "district"];
-const REQUIRED_ENTRY = ["roomId", "start", "category", "modality", "verification"];
+const REQUIRED_ENTRY = ["roomId", "start", "verification"];
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Room identity colour: ACCENTS key or "#RRGGBB"; neutral emerald otherwise. */
+function resolveAccent(value) {
+  const hex = catalog.ACCENTS[value] || (HEX.test(value || "") ? value : catalog.DEFAULT_ACCENT);
+  const n = parseInt(hex.slice(1), 16);
+  return { hex, rgb: `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}` };
+}
+
+/** Accept `modalities: [...]` or the legacy single `modality` field. */
+function modalitiesOf(e) {
+  const list = Array.isArray(e.modalities) ? e.modalities : e.modality ? [e.modality] : [];
+  return list.filter((m) => catalog.MODALITIES[m]);
+}
 
 function warn(message, item) {
   // Developer-facing only (console); the UI never shows technical messages.
@@ -28,11 +42,13 @@ export async function createStore({ today, now }) {
     updates = updates.concat(demo.updates);
   }
 
-  rooms = rooms.filter((r) => {
-    const missing = REQUIRED_ROOM.filter((k) => !r[k]);
-    if (missing.length) warn(`Establecimiento omitido, faltan campos: ${missing.join(", ")}`, r);
-    return !missing.length;
-  });
+  rooms = rooms
+    .filter((r) => {
+      const missing = REQUIRED_ROOM.filter((k) => !r[k]);
+      if (missing.length) warn(`Establecimiento omitido, faltan campos: ${missing.join(", ")}`, r);
+      return !missing.length;
+    })
+    .map((r) => ({ ...r, modalities: modalitiesOf(r), accentColor: resolveAccent(r.accent) }));
 
   const roomsById = new Map(rooms.map((r) => [r.id, r]));
   const roomsBySlug = new Map(rooms.map((r) => [r.slug, r]));
@@ -46,11 +62,12 @@ export async function createStore({ today, now }) {
       continue;
     }
     const missing = REQUIRED_ENTRY.filter((k) => !e[k]);
-    if (missing.length || !roomsById.has(e.roomId) || (!e.date && !e.weekdays)) {
-      warn("Horario omitido (campos incompletos o sala inexistente)", e);
+    const modalities = modalitiesOf(e);
+    if (missing.length || !modalities.length || !roomsById.has(e.roomId) || (!e.date && !e.weekdays)) {
+      warn("Horario omitido (campos incompletos, sin modalidad válida o sala inexistente)", e);
       continue;
     }
-    base.push(e);
+    base.push({ ...e, modalities, doubleBoard: Boolean(e.doubleBoard) });
   }
 
   function occurrencesFor(date) {
@@ -92,6 +109,8 @@ export async function createStore({ today, now }) {
     hasDemo: rooms.some((r) => r.demo),
     occurrencesFor,
     searchRooms,
-    modalitiesInUse: [...new Set(base.map((e) => e.modality))],
+    // In catalogue order, so filter chips always read NLH · PLO4 · PLO5 · PLO6.
+    modalitiesInUse: Object.keys(catalog.MODALITIES).filter((m) => base.some((e) => e.modalities.includes(m))),
+    hasDoubleBoard: base.some((e) => e.doubleBoard),
   };
 }

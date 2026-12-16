@@ -4,12 +4,12 @@ document.documentElement.classList.add("js");
 
 const WHATSAPP_NUMBER = "573007068986";
 const messages = {
-  invite: "Hi Alexander, I'm interested in Voss Lima, October 7–21, 2026. Can you send availability for both stays, the real apartment photos, confirmed inclusions, and payment and cancellation terms?",
-  duo: "Hi Alexander, I'm interested in the Voss Lima two-player apartment at US$1,000 per person for October 7–21, 2026. Is a room available? Please send the actual property and bedroom photos, inclusions and terms.",
-  house: "Hi Alexander, I'm interested in Voss House, the three-player premium apartment at US$1,499 per person for October 7–21, 2026. Is a room available? Please send the real property photos, inclusions and terms.",
-  residence: "Hi Alexander, I'm considering Voss Lima, October 7–21. Can you show me the actual photos, room layouts and amenities for the two-player apartment and Voss House?",
-  nights: "Hi Alexander, I'm interested in Voss Lima, October 7–21, 2026. What are the two stays, and what nightlife plans are you putting together for the group? Please send the real apartment photos, availability and terms.",
-  question: "Hi Alexander, I have a question about Voss Lima, October 7–21, 2026."
+  invite: "Hi VOSS, I'm interested in Voss Lima, October 7–21, 2026. Can you send availability for both stays, the real apartment photos, confirmed inclusions, and payment and cancellation terms?",
+  duo: "Hi VOSS, I'm interested in the Voss Lima two-player apartment at US$1,000 per person for October 7–21, 2026. Is a room available? Please send the actual property and bedroom photos, inclusions and terms.",
+  house: "Hi VOSS, I'm interested in Voss House, the three-player premium apartment at US$1,499 per person for October 7–21, 2026. Is a room available? Please send the real property photos, inclusions and terms.",
+  residence: "Hi VOSS, I'm considering Voss Lima, October 7–21. Can you show me the actual photos, room layouts and amenities for the two-player apartment and Voss House?",
+  nights: "Hi VOSS, I'm interested in Voss Lima, October 7–21, 2026. What are the two stays, and what nightlife plans are you putting together for the group? Please send the real apartment photos, availability and terms.",
+  question: "Hi VOSS, I have a question about Voss Lima, October 7–21, 2026."
 };
 
 document.querySelectorAll("[data-contact]").forEach((link) => {

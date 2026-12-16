@@ -1,43 +1,34 @@
 /* Directory cards and the individual room page. */
 import { icon } from "./icons.js";
-import { statusBadge, roomLogo, photo, photoFallback, demoTag, emptyState, contactAction } from "./ui.js";
+import { statusBadge, roomLogo, photo, photoFallback, emptyState, contactAction, gameTags, accentStyle } from "./ui.js";
 import { weekStrip } from "./calendar.js";
 import { scheduleItem } from "./agenda.js";
 import { carousel } from "./carousel.js";
 import { esc } from "../utilities/text.js";
 import { ROOM_REVIEW } from "../utilities/status.js";
-import { MODALITIES, SERVICE_LABELS, SOURCES } from "../data/catalog.js";
+import { SERVICE_LABELS, SOURCES, TEAM_LABELS } from "../data/catalog.js";
 import { formatFullDate, formatLongDate, formatPlainDate, relativeDayLabel } from "../utilities/time.js";
 
 const photosOf = (room) => [room.cover, ...(room.gallery || [])].filter(Boolean).slice(0, 6);
 const review = (room) => ROOM_REVIEW[room.status] || ROOM_REVIEW["sin-informacion"];
 
-function modalityPills(room) {
-  return `<ul class="pills" role="list">${(room.modalities || [])
-    .map((m) => `<li class="pill">${esc(MODALITIES[m] || m)}</li>`)
-    .join("")}</ul>`;
-}
-
 export function roomCard(room, { eager = false } = {}) {
   const cover = room.cover;
+  const flagged = room.status !== "revisado";
   return `<li class="room-card">
-    <a class="room-card__link" href="#/sala/${encodeURIComponent(room.slug)}">
+    <a class="room-card__link" href="#/sala/${encodeURIComponent(room.slug)}"${accentStyle(room)}>
       <span class="room-card__media media-frame">
-        ${cover ? photo(cover, { sizes: "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw", eager }) : photoFallback(room)}
+        ${cover ? photo(cover, { sizes: "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw", eager }) : photoFallback(room)}
       </span>
       <span class="room-card__body">
-        <span class="room-card__id">
-          ${roomLogo(room, "md")}
-          <span class="room-card__text">
-            <span class="room-card__name">${esc(room.name)}</span>
-            <span class="room-card__district">${icon("mapPin", { size: 14 })}${esc(room.district)}</span>
-          </span>
-          ${room.demo ? demoTag() : ""}
-        </span>
-        ${modalityPills(room)}
+        ${roomLogo(room, "card")}
+        <span class="room-card__name">${esc(room.name)}</span>
+        <span class="room-card__district">${icon("mapPin", { size: 14 })}${esc(room.district)}</span>
+        ${room.description ? `<span class="room-card__desc">${esc(room.description)}</span>` : ""}
         <span class="room-card__foot">
-          ${statusBadge(review(room), { compact: true })}
-          <span class="room-card__cta">Ver ficha ${icon("chevronRight", { size: 16 })}</span>
+          ${gameTags(room.modalities, room.doubleBoard)}
+          ${flagged ? statusBadge(review(room), { compact: true }) : ""}
+          <span class="room-card__go" aria-hidden="true">${icon("arrowRight", { size: 18 })}</span>
         </span>
       </span>
     </a>
@@ -66,7 +57,24 @@ function locationBlock(room) {
         ${room.reference ? `<p class="loc__ref">${esc(room.reference)}</p>` : `<p class="loc__ref loc__ref--muted">Sin referencia pública autorizada.</p>`}
       </div>
     </div>
-    <p class="block__note">${icon(reserved ? "eyeOff" : "lock", { size: 14 })}Ubicación aproximada. VOSS Rooms no publica direcciones exactas sin autorización del establecimiento.</p>
+    <p class="block__note">${icon(reserved ? "eyeOff" : "lock", { size: 14 })}Ubicación aproximada. El directorio no publica direcciones exactas sin autorización del establecimiento.</p>
+  </section>`;
+}
+
+const TEAM_ICONS = { organizer: "user", dealer: "layers", staff: "headset", hospitality: "coffee" };
+
+/** "El equipo": only fields with public, authorised names; omitted when empty. */
+function teamBlock(room) {
+  const team = room.team || {};
+  const rows = Object.entries(TEAM_LABELS).filter(([k]) => typeof team[k] === "string" && team[k].trim());
+  if (!rows.length) return "";
+  return `<section class="block" aria-labelledby="team-title">
+    <h2 class="block__title" id="team-title">El equipo</h2>
+    <dl class="team">${rows
+      .map(
+        ([k, label]) => `<div class="team__row"><dt><span class="team__icon" aria-hidden="true">${icon(TEAM_ICONS[k], { size: 18 })}</span>${esc(label)}</dt><dd>${esc(team[k].trim())}</dd></div>`
+      )
+      .join("")}</dl>
   </section>`;
 }
 
@@ -101,7 +109,7 @@ export function roomDetail({ room, date, today, occurrences, countFor, now }) {
   const src = room.source ? room.source.label || SOURCES[room.source.type] : "";
   const dateText = formatFullDate(date);
 
-  return `<article class="detail" aria-labelledby="room-title">
+  return `<article class="detail"${accentStyle(room)} aria-labelledby="room-title">
     <div class="detail__media">
       ${photos.length ? carousel(photos, room.name) : `<div class="media-frame">${photoFallback(room)}</div>`}
       <a class="detail__back icon-btn icon-btn--glass" href="#/salas" data-action="back" aria-label="Volver">${icon("arrowLeft")}</a>
@@ -109,12 +117,13 @@ export function roomDetail({ room, date, today, occurrences, countFor, now }) {
 
     <div class="detail__content">
       <header class="identity">
-        ${roomLogo(room, "lg")}
+        ${roomLogo(room, "hero")}
         <div class="identity__text">
           <h1 class="identity__name" id="room-title">${esc(room.name)}</h1>
-          <p class="identity__district">${icon("mapPin", { size: 14 })}${esc(room.district)}, Lima ${room.demo ? demoTag() : ""}</p>
+          <p class="identity__district">${icon("mapPin", { size: 14 })}${esc(room.district)}, Lima</p>
         </div>
       </header>
+      ${gameTags(room.modalities, room.doubleBoard, { tag: "li" })}
       ${room.description ? `<p class="identity__desc">${esc(room.description)}</p>` : ""}
       <div class="identity__meta">
         ${statusBadge(review(room), { compact: true })}
@@ -122,13 +131,13 @@ export function roomDetail({ room, date, today, occurrences, countFor, now }) {
         ${src ? `<span>Fuente: ${esc(src)}</span>` : ""}
       </div>
       ${room.status === "pendiente" ? `<p class="notice notice--pending">${icon("hourglass", { size: 16 })}Esta información está pendiente de revisión.</p>` : ""}
-      ${modalityPills(room)}
 
       <section class="block" aria-labelledby="sched-title">
         <h2 class="block__title" id="sched-title">Programación</h2>
         <div id="room-schedule" data-room="${esc(room.slug)}">${roomSchedule({ room, date, today, occurrences, countFor, now })}</div>
       </section>
 
+      ${teamBlock(room)}
       ${locationBlock(room)}
       ${servicesBlock(room)}
 

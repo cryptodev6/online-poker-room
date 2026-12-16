@@ -1,5 +1,6 @@
+import { immersive,navigate } from "./components/immersive.js";
 /*
-  VOSS Rooms — application shell.
+  Directorio de mesas presenciales — application shell.
   Hash routes (no server rewrites needed):
     #/                 Agenda (default)
     #/salas            Directory
@@ -8,15 +9,18 @@
 */
 import { config } from "./data/config.js";
 import { icon } from "./components/icons.js";
-import { emptyState, demoTag } from "./components/ui.js";
+import { emptyState } from "./components/ui.js";
 import { weekStrip, monthCalendar } from "./components/calendar.js";
 import { agendaList } from "./components/agenda.js";
 import { roomCard, roomDetail, roomNotFound, roomSchedule } from "./components/rooms.js";
 import { carousel, mountCarousels } from "./components/carousel.js";
 import { createSheet } from "./components/sheet.js";
 import { morePage } from "./components/more.js";
+import { initGlass } from "./components/glass.js";
 import {
   emptyFilters,
+  normalizeFilters,
+  quickChips,
   applyFilters,
   activeCount,
   secondaryCount,
@@ -40,8 +44,8 @@ import { esc, plural } from "./utilities/text.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const STORAGE_KEY = "voss-rooms:lima:v1";
-const BASE_TITLE = "VOSS Rooms | Directorio de salas de póker en Lima";
+const STORAGE_KEY = "voss-rooms:lima:v2";
+const BASE_TITLE = `${config.naming.title} | ${config.naming.brand}`;
 
 const views = {
   agenda: $("#view-agenda"),
@@ -73,7 +77,7 @@ function loadPrefs() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
     if (!saved) return;
-    if (saved.filters) state.filters = { ...emptyFilters(), ...saved.filters };
+    if (saved.filters) state.filters = normalizeFilters(saved.filters);
     if (saved.setOn === state.today && isValidISODate(saved.date)) state.date = saved.date;
     if (typeof saved.query === "string") state.query = saved.query;
     if (typeof saved.district === "string") state.district = saved.district;
@@ -159,14 +163,15 @@ function renderAgenda({ direction = 0 } = {}) {
 
   const f = state.filters;
   const sec = secondaryCount(f);
-  $("#agenda-quick").innerHTML = [
-    ["todo", "Todo"],
-    ["torneo", "Torneos"],
-    ["cash", "Cash"],
-  ]
-    .map(([k, label]) => `<button type="button" class="chip" data-action="category" data-value="${k}" aria-pressed="${f.category === k}">${label}</button>`)
-    .join("") +
-    `<button type="button" class="chip chip--filters${sec ? " has-active" : ""}" data-action="open-filters" aria-haspopup="dialog" aria-label="Filtros${sec ? `, ${sec} activos` : ""}">${icon("sliders", { size: 16 })}<span>Filtros</span>${sec ? `<span class="chip__count" aria-hidden="true">${sec}</span>` : ""}</button>`;
+  const quick = $("#agenda-quick");
+  const games = quick.querySelector(".quick__games");
+  const keepScroll = games ? games.scrollLeft : 0;
+  quick.innerHTML = `<div class="quick__games chips chips--scroll" role="group" aria-label="Modalidad">${quickChips(f, {
+    modalities: store.modalitiesInUse,
+    hasDoubleBoard: store.hasDoubleBoard,
+  })}</div>` +
+    `<button type="button" class="chip chip--filters${sec ? " has-active" : ""}" data-action="open-filters" aria-haspopup="dialog" aria-label="Filtros${sec ? `, ${sec} activos` : ""}">${icon("sliders", { size: 16 })}<span class="chip__label">Filtros</span>${sec ? `<span class="chip__count" aria-hidden="true">${sec}</span>` : ""}</button>`;
+  quick.querySelector(".quick__games").scrollLeft = keepScroll;
 
   $("#agenda-active").innerHTML = activeFiltersBar(f);
 
@@ -184,7 +189,7 @@ function renderAgendaList(direction = 0) {
   const summary = $("#agenda-summary");
   summary.innerHTML = `${items.length ? plural(items.length, "horario publicado", "horarios publicados") : "Sin horarios"}${
     activeCount(state.filters) && all.length !== items.length ? ` <span class="muted">de ${all.length}</span>` : ""
-  }${store.hasDemo ? ` <span class="summary-demo">${demoTag()} Datos ficticios</span>` : ""}`;
+  }`;
 
   let html;
   if (!all.length) {
@@ -202,7 +207,7 @@ function renderAgendaList(direction = 0) {
       action: `<button type="button" class="btn btn--secondary" data-action="clear-filters">${icon("x", { size: 18 })}<span>Limpiar filtros</span></button>`,
     });
   } else {
-    html = agendaList(items, { now: state.now, groupThreshold: config.groupThreshold });
+    html = agendaList(items, { groupThreshold: config.groupThreshold });
   }
 
   listEl.innerHTML = html;
@@ -281,7 +286,7 @@ function buildSalas() {
   views.salas.innerHTML = `<div class="page">
     <header class="page-head">
       <h1 class="page-head__title" id="salas-title" tabindex="-1">Salas de Lima</h1>
-      <p class="page-head__sub">${plural(n, "establecimiento", "establecimientos")} en ${plural(d, "distrito", "distritos")}${store.hasDemo ? " · datos de demostración" : ""}</p>
+      <p class="page-head__sub">${plural(n, "establecimiento", "establecimientos")} en ${plural(d, "distrito", "distritos")} de Lima</p>
     </header>
     <div class="search" role="search">
       ${icon("search", { size: 18, className: "search__icon" })}
@@ -335,7 +340,7 @@ function renderSala(slug, fecha) {
   state.room = room || null;
   if (!room) {
     views.sala.innerHTML = roomNotFound();
-    document.title = `Establecimiento no encontrado | VOSS Rooms`;
+    document.title = `Establecimiento no encontrado | ${config.naming.title}`;
     return;
   }
   state.roomDate = isValidISODate(fecha) ? fecha : state.date;
@@ -349,7 +354,7 @@ function renderSala(slug, fecha) {
     now: state.now,
   });
   mountCarousels(views.sala, { reducedMotion });
-  document.title = `${room.name} · ${room.district} | VOSS Rooms Lima`;
+  document.title = `${room.name} · ${room.district} | ${config.naming.title}`;
 }
 
 function renderRoomSchedule(direction = 0) {
@@ -490,6 +495,7 @@ function renderFiltersForm(draft) {
     today: state.today,
     districts: store.districts,
     modalities: store.modalitiesInUse,
+    hasDoubleBoard: store.hasDoubleBoard,
   });
   updateFilterCount();
 }
@@ -519,6 +525,14 @@ function openLightbox(trigger) {
 }
 
 /* ---------- EVENTS ---------- */
+
+/** Re-render after a quick game chip and keep focus on the same chip. */
+function applyQuick(chip) {
+  const sel = chip.dataset.value ? `[data-value="${CSS.escape(chip.dataset.value)}"]` : `[data-action="${chip.dataset.action}"]`;
+  savePrefs();
+  renderAgenda();
+  $(`#agenda-quick ${sel}`)?.focus({ preventScroll: true });
+}
 
 function onClick(e) {
   const t = e.target.closest("[data-action], [data-date], a[href^='#/']");
@@ -559,10 +573,18 @@ function onClick(e) {
       return setDate(addDays(state.date, 7));
     case "go-today":
       return setDate(state.today);
-    case "category":
-      state.filters = { ...state.filters, category: t.dataset.value };
-      savePrefs();
-      return renderAgenda();
+    case "game": {
+      const m = t.dataset.value;
+      const list = state.filters.modalities;
+      state.filters = { ...state.filters, modalities: list.includes(m) ? list.filter((x) => x !== m) : [...list, m] };
+      return applyQuick(t);
+    }
+    case "double-board":
+      state.filters = { ...state.filters, doubleBoard: !state.filters.doubleBoard };
+      return applyQuick(t);
+    case "games-all":
+      state.filters = { ...state.filters, modalities: [], doubleBoard: false };
+      return applyQuick(t);
     case "open-filters":
       return openFilters(t);
     case "remove-filter": {
@@ -646,7 +668,7 @@ function onKeydown(e) {
 function bindEvents() {
   document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeydown);
-  window.addEventListener("hashchange", () => route());
+  window.addEventListener("hashchange", () => navigate(() => route()));
 
   document.addEventListener("input", (e) => {
     if (e.target.id === "room-search") {
@@ -753,7 +775,7 @@ async function boot() {
     const { createStore } = await import("./utilities/store.js");
     store = await createStore({ today: state.today, now: state.now });
   } catch (err) {
-    console.error("[VOSS Rooms]", err);
+    console.error("[Directorio]", err);
     views.agenda.innerHTML = `<div class="page page--narrow">${emptyState({
       iconName: "circleAlert",
       title: "No pudimos cargar la información.",
@@ -764,9 +786,12 @@ async function boot() {
   }
 
   document.documentElement.classList.toggle("has-demo", store.hasDemo);
+  document.documentElement.classList.toggle("no-demo", !store.hasDemo);
   bindEvents();
+  initGlass();
   if (!location.hash) history.replaceState(null, "", "#/");
   route({ initial: true });
+  immersive();
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 }
 

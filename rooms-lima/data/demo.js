@@ -3,7 +3,8 @@
 
   Seis establecimientos inventados para evaluar la interfaz. Los horarios se
   generan alrededor de la fecha actual de Lima, de modo que el producto se
-  puede probar cualquier día. Nada de este archivo describe lugares reales.
+  puede probar cualquier día. Nada de este archivo describe lugares reales:
+  la interfaz muestra un aviso global de "Entorno de demostración".
 
   Para retirar todo: en data/catalog.js poner INCLUDE_DEMO = false
   (y, opcionalmente, borrar este archivo y assets/rooms/*-demo).
@@ -18,13 +19,15 @@ const photo = (name, alt) => ({
   illustrative: true,
 });
 const DEMO_SOURCE = { type: "demo" };
+const LOGO = (slug) => `/rooms-lima/assets/rooms/${slug}/logo.svg`;
 
 export const demoRooms = [
   {
     id: "demo-alameda",
     slug: "sala-alameda-demo",
-    name: "Sala Alameda Demo",
-    logo: "/rooms-lima/assets/rooms/sala-alameda-demo/logo.svg",
+    name: "Sala Alameda",
+    logo: LOGO("sala-alameda-demo"),
+    accent: "champagne",
     cover: photo("salon-mesas", "Salón con mesas de póker y luz cálida, imagen ilustrativa"),
     gallery: [
       photo("mesa-privada", "Mesa de juego junto a un ventanal al atardecer, imagen ilustrativa"),
@@ -35,8 +38,14 @@ export const demoRooms = [
     zone: "Miraflores centro",
     reference: "Referencia próxima al parque central.",
     description:
-      "Establecimiento ficticio con torneos de fin de semana y mesas de cash por la noche. Ambiente sobrio, iluminación cálida y servicio de cocina.",
-    modalities: ["nlh", "plo"],
+      "Salón íntimo con mesas de NLH cada noche y Omaha varios días de la semana. Iluminación cálida, ambiente sobrio y cocina propia.",
+    modalities: ["nlh", "plo4"],
+    team: {
+      organizer: "Alameda Poker Club",
+      dealer: "Dealers de la casa",
+      staff: "Recepción de sala",
+      hospitality: "Cocina y bar propios",
+    },
     services: {
       ambience: "Salón interior de ambiente tranquilo.",
       accessibility: "Acceso a nivel de calle, sin escalones.",
@@ -52,16 +61,22 @@ export const demoRooms = [
   {
     id: "demo-malecon",
     slug: "circulo-social-demo-del-malecon-de-barranco",
-    name: "Círculo Social Demo del Malecón de Barranco",
-    logo: "/rooms-lima/assets/rooms/circulo-social-demo-del-malecon-de-barranco/logo.svg",
+    name: "Círculo Social del Malecón de Barranco",
+    logo: LOGO("circulo-social-demo-del-malecon-de-barranco"),
+    accent: "burdeos",
     cover: photo("bar-clasico", "Barra clásica con sillones de cuero, imagen ilustrativa"),
     gallery: [photo("salon-barranco", "Salón de techos altos con público y luces cálidas, imagen ilustrativa")],
     district: "Barranco",
     zone: "Cerca del malecón",
     reference: "Referencia aproximada: a pocas cuadras del malecón.",
     description:
-      "Nombre extenso a propósito para probar el comportamiento de la interfaz. Programación de Omaha y torneos nocturnos.",
-    modalities: ["plo", "nlh"],
+      "Casona cerca del malecón especializada en Omaha: PLO4, PLO5 y mesas Double Board en un salón de techos altos.",
+    modalities: ["plo4", "plo5"],
+    doubleBoard: true,
+    team: {
+      organizer: "Círculo Social del Malecón",
+      hospitality: "Barra y piqueos",
+    },
     services: {
       ambience: "Casona con salón principal y barra.",
       transit: "Paraderos de transporte público a poca distancia.",
@@ -74,14 +89,14 @@ export const demoRooms = [
   {
     id: "demo-uno",
     slug: "demo-uno",
-    name: "Demo Uno",
+    name: "Salón Uno",
     logo: null,
     cover: null,
     gallery: [],
     district: "San Isidro",
     zone: "",
     reference: "",
-    description: "Ficha sin fotografía ni logotipo para comprobar la identidad tipográfica de respaldo.",
+    description: "Club pequeño de NLH. Su ficha todavía no tiene fotografías ni logotipo publicados.",
     modalities: ["nlh"],
     services: {},
     source: DEMO_SOURCE,
@@ -92,15 +107,17 @@ export const demoRooms = [
   {
     id: "demo-vertice",
     slug: "vertice-demo",
-    name: "Vértice Demo",
-    logo: null,
+    name: "Vértice",
+    logo: LOGO("vertice-demo"),
+    accent: "ambar",
     cover: photo("mesa-noche", "Mesa de paño verde con fichas en penumbra, imagen ilustrativa"),
     gallery: [],
     district: "Santiago de Surco",
     zone: "Surco",
     reference: "Referencia próxima a una avenida principal del distrito.",
-    description: "Una sola fotografía y sin logotipo: el carrusel oculta sus controles.",
-    modalities: ["nlh", "plo5"],
+    description: "Mesa enfocada en Omaha de muchas cartas, PLO5 y PLO6, en un espacio reservado.",
+    modalities: ["plo5", "plo6"],
+    team: { organizer: "Vértice Cash Games" },
     services: {
       parking: "Estacionamiento propio con plazas limitadas.",
     },
@@ -112,8 +129,9 @@ export const demoRooms = [
   {
     id: "demo-pacifico",
     slug: "pacifico-room-demo",
-    name: "Pacífico Room Demo",
-    logo: "/rooms-lima/assets/rooms/pacifico-room-demo/logo.svg",
+    name: "Pacífico Room",
+    logo: LOGO("pacifico-room-demo"),
+    accent: "petroleo",
     cover: photo("terraza", "Terraza frente al mar al anochecer, imagen ilustrativa"),
     gallery: [
       photo("sala-vista", "Sala amplia con vista a la costa, imagen ilustrativa"),
@@ -122,8 +140,14 @@ export const demoRooms = [
     district: "Miraflores",
     zone: "Malecón de Miraflores",
     reference: "Referencia próxima al malecón.",
-    description: "Cash diario y un torneo de juegos mixtos los fines de semana. Incluye horarios modificados.",
-    modalities: ["nlh", "mixtos"],
+    description: "Espacio frente al mar con terraza, cash diario de NLH y PLO4, y sesiones Double Board los fines de semana.",
+    modalities: ["nlh", "plo4"],
+    doubleBoard: true,
+    team: {
+      organizer: "Pacífico Room",
+      dealer: "Equipo de dealers propio",
+      staff: "Anfitriones de sala",
+    },
     services: {
       ambience: "Espacio con terraza exterior.",
       general: "Guardarropa.",
@@ -137,15 +161,20 @@ export const demoRooms = [
   {
     id: "demo-mesa-norte",
     slug: "mesa-norte-demo",
-    name: "Mesa Norte Demo",
-    logo: "/rooms-lima/assets/rooms/mesa-norte-demo/logo.svg",
+    name: "Mesa Norte",
+    logo: LOGO("mesa-norte-demo"),
+    accent: "amatista",
     cover: photo("mesa-privada", "Mesa de juego junto a un ventanal al atardecer, imagen ilustrativa"),
     gallery: [photo("salon-mesas", "Salón con mesas de juego, imagen ilustrativa")],
     district: "San Borja",
     zone: "",
     reference: "Ubicación reservada. El establecimiento solo autoriza publicar el distrito.",
-    description: "Programación con cancelaciones para probar los estados informativos.",
-    modalities: ["nlh"],
+    description: "Mesa privada con NLH y PLO6. Programación con cancelaciones para mostrar los estados informativos.",
+    modalities: ["nlh", "plo6"],
+    team: {
+      organizer: "Colectivo Mesa Norte",
+      dealer: "Dealers invitados",
+    },
     services: {},
     source: DEMO_SOURCE,
     lastReviewed: -9,
@@ -160,26 +189,23 @@ export const demoRooms = [
   a day without published schedule.
 */
 const PATTERNS = [
-  // id, roomId, offsets, start, category, modality, title, verification, updated days ago
-  ["a-torneo", "demo-alameda", [0, 2, 5], "20:00", "torneo", "nlh", "Torneo semanal de la casa", "confirmado", 2],
-  ["a-cash", "demo-alameda", [0, 1, 2, 4, 5, 6], "19:00", "cash", "nlh", "Mesas de cash Hold'em", "publicado", 4],
-  ["a-mediodia", "demo-alameda", [1, 5, 6], "13:00", "torneo", "nlh", "Torneo de mediodía", "publicado", 4],
-  ["b-omaha", "demo-malecon", [0, 4, 6], "21:00", "cash", "plo", "Mesa de Pot Limit Omaha", "publicado", 5],
-  ["b-nocturno", "demo-malecon", [1, 4], "20:00", "torneo", "nlh", "Torneo nocturno", "confirmado", 1],
-  ["b-tarde", "demo-malecon", [0, 1, 2, 5, 6], "16:00", "cash", "nlh", "Cash de la tarde", "publicado", 5],
-  ["c-cash", "demo-uno", [0, 6], "20:00", "cash", "nlh", "Mesa de cash", "pendiente", 8],
-  ["d-matinal", "demo-vertice", [0, 2, 6], "11:00", "torneo", "nlh", "Torneo matinal", "publicado", 2],
-  ["d-plo5", "demo-vertice", [1, 2, 4], "20:00", "cash", "plo5", "Mesa de PLO de 5 cartas", "publicado", 2],
-  ["e-cash", "demo-pacifico", [0, 1, 2, 4, 5, 6], "18:00", "cash", "nlh", "Cash Hold'em diario", "confirmado", 1],
-  ["e-mixtos", "demo-pacifico", [5], "17:00", "torneo", "mixtos", "Torneo de juegos mixtos", "publicado", 3],
-  ["f-torneo", "demo-mesa-norte", [0, 2, 5], "19:30", "torneo", "nlh", "Torneo de la semana", "publicado", 6],
-  ["f-cash", "demo-mesa-norte", [1, 4, 6], "21:30", "cash", "nlh", "Cash nocturno", "publicado", 6],
+  // id, roomId, offsets, start, modalities, doubleBoard, title, verification, updated days ago
+  ["a-nlh", "demo-alameda", [0, 1, 2, 4, 5, 6], "19:00", ["nlh"], false, "Mesa de NLH", "publicado", 4],
+  ["a-plo4", "demo-alameda", [0, 2, 5], "21:00", ["plo4"], false, "Mesa de PLO4", "confirmado", 2],
+  ["a-mediodia", "demo-alameda", [1, 5, 6], "13:00", ["nlh"], false, "Mesa de mediodía", "publicado", 4],
+  ["b-omaha", "demo-malecon", [0, 4, 6], "21:00", ["plo4", "plo5"], true, "Omaha Double Board", "publicado", 5],
+  ["b-plo5", "demo-malecon", [1, 4], "20:00", ["plo5"], false, "Mesa de PLO5", "confirmado", 1],
+  ["b-tarde", "demo-malecon", [0, 1, 2, 5, 6], "16:00", ["plo4"], false, "Omaha de la tarde", "publicado", 5],
+  ["c-nlh", "demo-uno", [0, 6], "20:00", ["nlh"], false, "Mesa de NLH", "pendiente", 8],
+  ["d-matinal", "demo-vertice", [0, 2, 6], "11:00", ["plo5"], false, "Mesa matinal de PLO5", "publicado", 2],
+  ["d-plo6", "demo-vertice", [1, 2, 4], "20:00", ["plo6"], false, "Mesa de PLO6", "publicado", 2],
+  ["e-mixta", "demo-pacifico", [0, 1, 2, 4, 5, 6], "18:00", ["nlh", "plo4"], false, "Mesa mixta NLH / PLO4", "confirmado", 1],
+  ["e-db", "demo-pacifico", [5], "17:00", ["plo4"], true, "PLO4 Double Board", "publicado", 3],
+  ["f-plo6", "demo-mesa-norte", [0, 2, 5], "19:30", ["plo6"], false, "Mesa de PLO6", "publicado", 6],
+  ["f-nlh", "demo-mesa-norte", [1, 4, 6], "21:30", ["nlh"], false, "Mesa nocturna de NLH", "publicado", 6],
 ];
 
-const DESCRIPTIONS = {
-  torneo: "Descripción ficticia de demostración. Consulta siempre las condiciones directamente con el establecimiento.",
-  cash: "Descripción ficticia de demostración. La disponibilidad de mesas no está garantizada.",
-};
+const DESCRIPTION = "Descripción ficticia de demostración. La disponibilidad de mesas no está garantizada.";
 
 /** Lima timestamp `daysAgo` days before today at hh:mm, never in the future. */
 function stamp(today, now, daysAgo, hhmm) {
@@ -192,27 +218,27 @@ export function buildDemo(today, now) {
 
   const rooms = demoRooms.map((r) => ({ ...r, lastReviewed: addDays(today, r.lastReviewed) }));
 
-  const schedule = PATTERNS.map(([id, roomId, offsets, start, category, modality, title, verification, ago]) => ({
+  const schedule = PATTERNS.map(([id, roomId, offsets, start, modalities, doubleBoard, title, verification, ago]) => ({
     id: `demo-${id}`,
     roomId,
     weekdays: weekdaysFor(offsets),
     validFrom: addDays(today, -21),
     validUntil: addDays(today, 42),
     start,
-    category,
-    modality,
+    modalities,
+    doubleBoard,
     title,
-    description: DESCRIPTIONS[category],
+    description: DESCRIPTION,
     source: DEMO_SOURCE,
     verification,
     updatedAt: stamp(today, now, ago, "18:20"),
   }));
 
-  // Day-specific exceptions and one-off events around today.
+  // Day-specific exceptions and one-off sessions around today.
   schedule.push(
     {
-      id: "demo-f-torneo-cancel",
-      overrides: "demo-f-torneo",
+      id: "demo-f-plo6-cancel",
+      overrides: "demo-f-plo6",
       date: today,
       verification: "cancelado",
       note: "El establecimiento comunicó la cancelación de esta fecha.",
@@ -237,16 +263,16 @@ export function buildDemo(today, now) {
       updatedAt: stamp(today, now, 1, "17:10"),
     },
     {
-      id: "demo-d-plo5-cancel",
-      overrides: "demo-d-plo5",
+      id: "demo-d-plo6-cancel",
+      overrides: "demo-d-plo6",
       date: addDays(today, 2),
       verification: "cancelado",
       note: "Fecha cancelada por mantenimiento del local (ficticio).",
       updatedAt: stamp(today, now, 1, "12:30"),
     },
     {
-      id: "demo-e-cash-ayer",
-      overrides: "demo-e-cash",
+      id: "demo-e-mixta-ayer",
+      overrides: "demo-e-mixta",
       date: addDays(today, -1),
       start: "18:30",
       previousStart: "18:00",
@@ -259,10 +285,10 @@ export function buildDemo(today, now) {
       roomId: "demo-pacifico",
       date: addDays(today, 1),
       start: "15:00",
-      category: "torneo",
-      modality: "nlh",
-      title: "Torneo especial de temporada",
-      description: "Evento único de demostración.",
+      modalities: ["nlh"],
+      doubleBoard: true,
+      title: "Sesión especial NLH Double Board",
+      description: "Sesión única de demostración.",
       source: DEMO_SOURCE,
       verification: "publicado",
       updatedAt: stamp(today, now, 2, "11:00"),
@@ -274,9 +300,9 @@ export function buildDemo(today, now) {
   const started = [
     ["demo-d-matinal", "11:00"],
     ["demo-b-tarde", "16:00"],
-    ["demo-e-cash", "18:00"],
-    ["demo-a-cash", "19:00"],
-    ["demo-a-torneo", "20:00"],
+    ["demo-e-mixta", "18:00"],
+    ["demo-a-nlh", "19:00"],
+    ["demo-a-plo4", "21:00"],
   ]
     .map(([entryId, start]) => ({ entryId, at: toInstant(today, start) }))
     .filter((s) => s.at <= now);

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>VOSS Rooms | Directorio de salas de póker en Lima</title>
+    <meta name="description" content="Consulta establecimientos de póker en Lima, sus horarios publicados, modalidades, distritos y actualizaciones de información.">
+    <!--
+      DEMO DATA: while data/catalog.js has INCLUDE_DEMO = true this page must
+      not be indexed. Replace with "index, follow" only when real data is live.
+    -->
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://vosspoker.org/rooms-lima">
+    <meta name="theme-color" content="#070c0a">
+    <meta name="color-scheme" content="dark">
+    <meta name="format-detection" content="telephone=no">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_PE">
+    <meta property="og:site_name" content="VOSS">
+    <meta property="og:url" content="https://vosspoker.org/rooms-lima">
+    <meta property="og:title" content="VOSS Rooms | Directorio de salas de póker en Lima">
+    <meta property="og:description" content="Consulta establecimientos de póker en Lima, sus horarios publicados, modalidades, distritos y actualizaciones de información.">
+    <meta property="og:image" content="https://vosspoker.org/rooms-lima/assets/brand/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="VOSS Rooms, directorio de salas de póker en Lima">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="VOSS Rooms | Directorio de salas de póker en Lima">
+    <meta name="twitter:description" content="Horarios publicados, modalidades y distritos de los establecimientos de póker de Lima.">
+    <meta name="twitter:image" content="https://vosspoker.org/rooms-lima/assets/brand/og-image.jpg">
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="/rooms-lima/styles/tokens.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/app.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/glass.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/immersive.css">
+    <link rel="modulepreload" href="/rooms-lima/app.js?v=3.0.0">
+    <link rel="modulepreload" href="/rooms-lima/main.js">
+    <link rel="modulepreload" href="/rooms-lima/data/config.js">
+    <link rel="modulepreload" href="/rooms-lima/data/catalog.js">
+    <link rel="modulepreload" href="/rooms-lima/data/demo.js">
+    <link rel="modulepreload" href="/rooms-lima/utilities/time.js">
+    <link rel="modulepreload" href="/rooms-lima/utilities/text.js">
+    <link rel="modulepreload" href="/rooms-lima/utilities/status.js">
+    <link rel="modulepreload" href="/rooms-lima/utilities/store.js">
+    <link rel="modulepreload" href="/rooms-lima/utilities/contact.js">
+    <link rel="modulepreload" href="/rooms-lima/components/icons.js">
+    <link rel="modulepreload" href="/rooms-lima/components/ui.js">
+    <link rel="modulepreload" href="/rooms-lima/components/calendar.js">
+    <link rel="modulepreload" href="/rooms-lima/components/agenda.js">
+    <link rel="modulepreload" href="/rooms-lima/components/rooms.js">
+    <link rel="modulepreload" href="/rooms-lima/components/carousel.js">
+    <link rel="modulepreload" href="/rooms-lima/components/sheet.js">
+    <link rel="modulepreload" href="/rooms-lima/components/filters.js">
+    <link rel="modulepreload" href="/rooms-lima/components/more.js">
+    <link rel="modulepreload" href="/rooms-lima/components/glass.js">
+    <script type="module" src="/rooms-lima/app.js?v=3.0.0"></script>
+  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=1"></script></head>
+  <body>
+    <!-- Obsidian Glass ambient light (layers 0–3): static gradients moved only by transforms. -->
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient__light ambient__light--a"></span>
+      <span class="ambient__light ambient__light--b"></span>
+      <span class="ambient__light ambient__light--c"></span>
+      <span class="ambient__grain"></span>
+    </div>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="#/" aria-label="VOSS Rooms, ir a la agenda">
+          <span class="brand__mark"><img src="/rooms-lima/assets/brand/voss-v-96.webp" srcset="/rooms-lima/assets/brand/voss-v-96.webp 1x, /rooms-lima/assets/brand/voss-v-192.webp 2x" width="24" height="29" alt=""></span>
+          <span class="brand__word">VOSS</span><span class="brand__product">Rooms</span>
+        </a>
+        <nav class="topnav" aria-label="Secciones">
+          <a class="topnav__link" href="#/" data-tab="agenda">Agenda</a>
+          <a class="topnav__link" href="#/salas" data-tab="salas">Salas</a>
+          <a class="topnav__link" href="#/mas" data-tab="mas">Más</a>
+        </nav>
+        <div class="topbar__meta">
+          <span class="topbar__city"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Lima, Perú</span>
+          <button type="button" class="icon-btn topbar__cal" data-action="open-calendar" aria-label="Abrir calendario mensual" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="demo-flag" id="demo-flag"><span class="demo-flag__dot" aria-hidden="true"></span><strong>Entorno de demostración</strong><span class="demo-flag__sep" aria-hidden="true">·</span><span>datos ficticios</span></p>
+    </header>
+
+    <div class="netbar" id="netbar" role="status" hidden>
+      <svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>
+      Sin conexión. La información podría estar desactualizada.
+    </div>
+
+    <main id="main" tabindex="-1">
+      <section class="view" id="view-agenda" data-view="agenda" aria-labelledby="agenda-title">
+        <div class="boot" aria-hidden="true"><span></span><span></span><span></span></div>
+      </section>
+      <section class="view" id="view-salas" data-view="salas" aria-labelledby="salas-title" hidden></section>
+      <section class="view" id="view-sala" data-view="sala" aria-labelledby="room-title" hidden></section>
+      <section class="view" id="view-mas" data-view="mas" aria-labelledby="more-title" hidden></section>
+      <noscript>
+        <div class="page page--narrow"><p class="empty__title">VOSS Rooms necesita JavaScript para mostrar la agenda.</p><p class="empty__text">Actívalo en tu navegador o visita <a href="/">vosspoker.org</a>.</p></div>
+      </noscript>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <span class="tabbar__indicator" aria-hidden="true"></span>
+      <a class="tab" href="#/" data-tab="agenda">
+        <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+        <span>Agenda</span>
+      </a>
+      <a class="tab" href="#/salas" data-tab="salas">
+        <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+        <span>Salas</span>
+      </a>
+      <a class="tab" href="#/mas" data-tab="mas">
+        <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M17 12h.01"/><path d="M12 12h.01"/><path d="M7 12h.01"/></svg>
+        <span>Más</span>
+      </a>
+    </nav>
+
+    <dialog class="sheet" id="sheet-filters" aria-labelledby="filters-title">
+      <form class="sheet__panel" data-sheet-panel id="filters-form" method="dialog">
+        <div class="sheet__grip" data-sheet-grip>
+          <span class="sheet__handle" aria-hidden="true"></span>
+          <div class="sheet__head">
+            <h2 class="sheet__title" id="filters-title">Filtros</h2>
+            <button type="button" class="icon-btn" data-sheet-close aria-label="Cerrar filtros">
+              <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sheet__body" id="filters-body"></div>
+        <div class="sheet__foot">
+          <button type="button" class="btn btn--ghost" data-action="filters-reset">Limpiar</button>
+          <button type="submit" class="btn btn--primary btn--grow" data-action="filters-apply" id="filters-apply">Mostrar resultados</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="sheet sheet--calendar" id="sheet-calendar" aria-labelledby="calendar-title">
+      <div class="sheet__panel" data-sheet-panel>
+        <div class="sheet__grip" data-sheet-grip>
+          <span class="sheet__handle" aria-hidden="true"></span>
+          <div class="sheet__head">
+            <h2 class="sheet__title" id="calendar-title">Elegir fecha</h2>
+            <button type="button" class="icon-btn" data-sheet-close aria-label="Cerrar calendario">
+              <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sheet__body" id="calendar-body"></div>
+      </div>
+    </dialog>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Fotografías ampliadas">
+      <div class="lightbox__inner" data-sheet-panel>
+        <button type="button" class="icon-btn icon-btn--glass lightbox__close" data-sheet-close aria-label="Cerrar fotografías">
+          <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div id="lightbox-body"></div>
+      </div>
+    </dialog>
+  </body>
+</html>

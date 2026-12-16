@@ -1,0 +1,14 @@
+:root{--vh-nav:72px}
+html{scroll-padding-top:115px!important}
+body header.voss-old,body nav.custom-navbar{display:none!important}
+body:not(:has(.announcement)){border-top:var(--vh-nav) solid #06170f!important}
+body:has(.announcement){--vo:28px}
+body header.topbar{top:var(--vh-nav)!important}
+.topbar .topbar__inner>a:first-child{display:none!important}
+@media(max-width:1080px){:root{--vh-nav:60px}}
+@media(max-width:760px){body:has(.announcement){--vo:25px}}
+.sale-book[src*="cubierta-cash"]{clip-path:inset(0 0 13% 0)}
+body .voss-dock,footer .brand,footer .wordmark{display:none!important}
+body .netbar{top:calc(var(--vh-nav) + var(--header-h) + var(--safe-top))!important}
+body .agenda-aside,body .detail__media{top:calc(var(--vh-nav) + var(--header-h) + var(--sp-6))!important}
+body>voss-navigation{display:block!important;position:fixed!important;z-index:99999!important;top:var(--vo,0px)!important;left:0!important;right:0!important;width:100%!important}

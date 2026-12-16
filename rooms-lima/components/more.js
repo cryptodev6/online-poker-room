@@ -24,13 +24,13 @@ const TRANSPARENCY = [
     id: "patrocinio",
     title: "Contenido patrocinado",
     icon: "info",
-    body: "Esta versión de VOSS Rooms no incluye contenido patrocinado. Si en el futuro existiera, se identificará de forma explícita en cada ficha y nunca alterará el orden cronológico de la agenda.",
+    body: "Esta versión del directorio no incluye contenido patrocinado. Si en el futuro existiera, se identificará de forma explícita en cada ficha y nunca alterará el orden cronológico de la agenda.",
   },
   {
     id: "privacidad",
     title: "Privacidad",
     icon: "lock",
-    body: "VOSS Rooms no requiere cuentas, no usa cookies propias ni herramientas de analítica. Tus filtros se guardan solo en este dispositivo mientras dura la sesión. Si escribes por WhatsApp, se aplican las condiciones de ese servicio. No publicamos direcciones privadas ni coordenadas exactas sin autorización del establecimiento.",
+    body: "El directorio no requiere cuentas, no usa cookies propias ni herramientas de analítica. Tus filtros se guardan solo en este dispositivo mientras dura la sesión. Si escribes por WhatsApp, se aplican las condiciones de ese servicio. No publicamos direcciones privadas ni coordenadas exactas sin autorización del establecimiento.",
   },
   {
     id: "edad",
@@ -50,13 +50,13 @@ export function morePage({ hasDemo, roomCount }) {
   return `<div class="page page--narrow">
     <header class="page-head">
       <h1 class="page-head__title" id="more-title">Más</h1>
-      <p class="page-head__sub">Cómo funciona VOSS Rooms</p>
+      <p class="page-head__sub">Cómo funciona el directorio</p>
     </header>
 
     <section class="block" aria-labelledby="about-title">
-      <h2 class="block__title" id="about-title">Acerca de VOSS Rooms</h2>
-      <p class="prose">VOSS Rooms es un directorio informativo de establecimientos y agendas de póker en Lima. Reúne horarios publicados, modalidades y referencias públicas en un solo lugar, indicando siempre la fuente y el estado de cada dato.</p>
-      <p class="prose prose--muted">VOSS Rooms no organiza actividades, no gestiona reservas ni intermedia pagos.</p>
+      <h2 class="block__title" id="about-title">Acerca del directorio</h2>
+      <p class="prose">El ${esc(config.naming.title)} es un directorio informativo de establecimientos y agendas de póker en Lima. Reúne la programación publicada de mesas de cash, sus modalidades y referencias públicas en un solo lugar, indicando siempre la fuente y el estado de cada dato.</p>
+      <p class="prose prose--muted">El directorio no organiza actividades, no gestiona reservas ni intermedia pagos. Los establecimientos listados son de terceros; la mesa presencial de los viernes de VOSS se publica aparte, en <a href="/private-game/">Mesa privada</a>.</p>
       ${hasDemo ? `<p class="notice notice--demo">${icon("info", { size: 16 })}<span>Esta versión muestra ${roomCount} establecimientos <strong>ficticios</strong> de demostración. Sus nombres, horarios y fotografías no corresponden a lugares reales.</span></p>` : ""}
     </section>
 
@@ -101,9 +101,9 @@ export function morePage({ hasDemo, roomCount }) {
 
     <footer class="credits">
       <img src="/rooms-lima/assets/brand/voss-v-96.webp" alt="" width="40" height="48" loading="lazy">
-      <p class="credits__name">VOSS Rooms</p>
+      <p class="credits__name">${esc(config.naming.publicName)}</p>
       <p>${esc(config.city.name)}, ${esc(config.city.country)}</p>
-      <p>Una iniciativa de Alexander Voss.</p>
+      <p>Una iniciativa de VOSS Poker.</p>
       <p class="credits__links"><a href="/">vosspoker.org</a></p>
       <p class="credits__version">Versión ${esc(config.version)}${hasDemo ? " · Datos de demostración" : ""}</p>
     </footer>

@@ -1,0 +1,241 @@
+/*
+  VOSS Poker · Mesa privada — resolver and renderer for the three
+  approved components, in their in-person version:
+    [data-live-card]  01 · tarjeta "Próxima sesión"  (.hero-panel)
+    [data-live-strip] 02 · franja lima animada       (.announcement)
+    [data-live-bar]   03 · barra móvil inferior      (.mobile-cta)
+  All three read the same resolved state, so a cancelled or expired session
+  disappears from the three at once. Data: /assets/live/voss-live-data.js.
+*/
+(() => {
+  "use strict";
+
+  const DATA = window.VOSS_LIVE_DATA || { sessions: [] };
+  const TZ = DATA.timeZone || "America/Lima";
+  const LIMA_UTC_OFFSET_H = 5; // America/Lima is UTC-5 all year (no DST).
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const up = (s) => String(s).toLocaleUpperCase("es-PE");
+  const parseDate = (s) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split("-").map(Number) : null);
+  const parseTime = (s) => (typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s.split(":").map(Number) : null);
+  const instant = (d, t) => new Date(Date.UTC(d[0], d[1] - 1, d[2], t[0] + LIMA_UTC_OFFSET_H, t[1]));
+
+  const startOf = (s) => instant(parseDate(s.date), parseTime(s.start) || [0, 0]);
+  const expiryOf = (s) => {
+    const d = parseDate(s.date);
+    const start = parseTime(s.start);
+    const end = parseTime(s.end);
+    if (end) {
+      let e = instant(d, end);
+      if (start && e <= instant(d, start)) e = new Date(e.getTime() + 864e5); // ends after midnight
+      return e;
+    }
+    return instant(d, [24, 0]); // end of that day in Lima
+  };
+
+  const fmt = (d, opts) => new Intl.DateTimeFormat("es-PE", { timeZone: TZ, ...opts }).format(instant(d, [12, 0]));
+  const shortDate = (d) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("es-PE", { timeZone: TZ, weekday: "long", day: "2-digit", month: "short" })
+      .formatToParts(instant(d, [12, 0])).map(({ type, value }) => [type, value]));
+    return up(`${parts.weekday} ${parts.day} ${parts.month}`.replace(/\.?$/, "."));
+  };
+  const longDate = (d) => fmt(d, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+
+  const detailsAction = () => ({
+    kind: "details",
+    href: DATA.detailsHref || "/private-game/",
+    label: "VER DETALLES",
+    barLabel: "VER DETALLES",
+    arrow: "→",
+    external: false
+  });
+
+  /** Resolve the in-person state for a given instant. Pure; exported for QA. */
+  function resolve(now = new Date()) {
+    const candidates = (Array.isArray(DATA.sessions) ? DATA.sessions : [])
+      .filter((s) => s && s.type === "presencial" && parseDate(s.date))
+      .filter((s) => s.status === "confirmed")
+      .filter((s) => expiryOf(s) > now)
+      .sort((a, b) => startOf(a) - startOf(b));
+
+    const s = candidates[0];
+    const host = DATA.host || null;
+
+    if (!s) {
+      return {
+        kind: "none",
+        label: "MESA PRIVADA",
+        dateLabel: "TODOS LOS VIERNES",
+        time: null,
+        timeLabel: "PÓKER EN VIVO",
+        facts: [["Ciudad","Lima, Perú"],["Organiza","VOSS Poker"]],
+        games: [],
+        session: null,
+        action: detailsAction()
+      };
+    }
+
+    const d = parseDate(s.date);
+    const time = parseTime(s.start) ? s.start : null;
+    const confirmed = s.status === "confirmed";
+    const games = (Array.isArray(s.games) ? s.games : []).filter((g) => g && g.modality);
+    const facts = [
+      s.district && ["Distrito", s.district],
+      (s.host || host) && ["Anfitrión", s.host || host],
+      s.secondSchedule && ["Segundo horario", s.secondSchedule]
+    ].filter(Boolean);
+
+    const c = DATA.contact || {};
+    const canInquire = confirmed && c.verified === true && /^\d{8,15}$/.test(c.whatsapp || "") && c.seat;
+    const action = canInquire
+      ? {
+          kind: "inquiry",
+          href: `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(c.seat.replace("{fecha}", longDate(d)))}`,
+          label: "CONSULTAR DISPONIBILIDAD",
+          barLabel: "PEDIR ASIENTO",
+          arrow: "↗",
+          external: true
+        }
+      : detailsAction();
+
+    return {
+      kind: confirmed ? "confirmed" : "pending",
+      label: confirmed ? "PRÓXIMA SESIÓN" : "PRÓXIMA SESIÓN · LIMA",
+      dateLabel: shortDate(d),
+      time,
+      timeLabel: time ? null : "PÓKER EN VIVO",
+      facts,
+      games,
+      session: s,
+      action
+    };
+  }
+
+  /* ---------- 01 · Card ---------- */
+  function renderCard(el, st) {
+    const action = { ...st.action };
+    if (action.kind === "details" && el.dataset.detailsHref) action.href = el.dataset.detailsHref;
+    const minima = st.games.filter((g) => g.minimum);
+    const tags = st.games.length ? st.games.map((g) => g.modality) : ["MESA PRESENCIAL"];
+    el.dataset.state = st.kind;
+    el.innerHTML = `
+      <div class="panel-top">
+        <span class="panel-live"><i class="pulse-dot" aria-hidden="true"></i>${esc(st.label)}</span>
+        <span>01 / PRESENCIAL</span>
+      </div>
+      <strong class="panel-date">${esc(st.dateLabel)}</strong>
+      <div class="panel-time${st.time ? "" : " panel-time--tbc"}">
+        ${st.time ? `<b>${esc(st.time)}</b><span>HORA DE<br>LIMA</span>` : `<b>${esc(up(st.timeLabel))}</b>`}
+      </div>
+      ${st.facts.length ? `<ul class="panel-timezones panel-facts" aria-label="Datos de la mesa">${st.facts.map(([k, v]) => `<li><span>${esc(k)}</span><strong>${esc(v)}</strong></li>`).join("")}</ul>` : ""}
+      <div class="panel-games">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+      ${minima.length
+        ? minima.map((g) => `<div class="panel-min"><span>ENTRADA MÍNIMA<br>${esc(g.modality)}</span><strong>${esc(g.minimum)}</strong></div>`).join("")
+        : ""}
+      <a class="live-action" href="${esc(action.href)}" data-live-action="card" data-action-kind="${action.kind}"${action.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
+        ${esc(action.label)} <b aria-hidden="true">${action.arrow}</b>
+      </a>`;
+  }
+
+  /* ---------- 02 · Strip ---------- */
+  function stripItems(st) {
+    if (st.kind === "none") {
+      return [["VOSS POKER"], ["TODOS LOS VIERNES"], ["MESA PRESENCIAL"], ["LIMA · PERÚ"]];
+    }
+    const items = [["VOSS POKER"], [st.dateLabel.replace(/\.$/, ""), st.time ? `${st.time} LIMA` : "PÓKER EN VIVO"], ["MESA PRESENCIAL"]];
+    if (st.games.length) items.push([st.games.map((g) => g.modality).join(" + ")]);
+    st.games.filter((g) => g.minimum).forEach((g) => items.push([`MÍN. ${g.modality}`, g.minimum]));
+    const district = st.facts.find(([k]) => k === "Distrito");
+    if (district) items.push([up(district[1])]);
+    if (st.kind === "pending") items.push(["LIMA · PERÚ"]);
+    return items;
+  }
+
+  function renderStrip(el, st) {
+    const items = stripItems(st);
+    const group = items.map(([a, b]) => `<span>${esc(a)}${b ? ` · <b>${esc(b)}</b>` : ""}</span><i>✦</i>`).join("");
+    const track = el.querySelector(".announcement-track");
+    const sr = el.querySelector("[data-live-strip-text]");
+    if (sr) sr.textContent = items.map(([a, b]) => (b ? `${a} · ${b}` : a)).join(". ") + ".";
+    if (!track) return;
+    track.dataset.group = group;
+    fillTrack(track);
+  }
+
+  // Repeat the group until each half covers the viewport, then loop seamlessly
+  // with the original `ticker` keyframes (translateX(-50%)).
+  function fillTrack(track) {
+    const group = track.dataset.group;
+    if (!group) return;
+    track.innerHTML = group;
+    const unit = track.scrollWidth || 1;
+    const per = Math.max(1, Math.ceil((window.innerWidth + 40) / unit));
+    const half = group.repeat(per);
+    track.innerHTML = half + half;
+    track.style.animationDuration = Math.max(18, Math.round((unit * per) / 48)) + "s";
+  }
+
+  /* ---------- 03 · Mobile bar ---------- */
+  function renderBar(el, st) {
+    const action = { ...st.action };
+    if (action.kind === "details" && el.dataset.detailsHref) action.href = el.dataset.detailsHref;
+    const minima = st.games.filter((g) => g.minimum);
+    const line1 = st.kind === "none"
+      ? "VIERNES EN LIMA · PÓKER EN VIVO"
+      : [st.dateLabel, st.time ? `${st.time} LIMA` : "PÓKER EN VIVO", minima.length === 1 ? `MÍN. ${minima[0].minimum} ${minima[0].modality}` : ""].filter(Boolean).join(" · ");
+    const line2 = st.games.length ? st.games.map((g) => g.modality).join(" + ") : "MESA PRESENCIAL";
+    el.dataset.state = st.kind;
+    el.dataset.actionKind = action.kind;
+    el.innerHTML = `
+      <span><small>${esc(line1)}</small><strong>${esc(line2)}</strong></span>
+      <a href="${esc(action.href)}" data-live-action="bar" data-action-kind="${action.kind}"${action.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(action.barLabel)} <b aria-hidden="true">${action.arrow}</b></a>`;
+  }
+
+  const track = (event, extras = {}) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, ...extras });
+  };
+
+  function render(now) {
+    const st = resolve(now);
+    document.querySelectorAll("[data-live-card]").forEach((el) => renderCard(el, st));
+    document.querySelectorAll("[data-live-strip]").forEach((el) => renderStrip(el, st));
+    document.querySelectorAll("[data-live-bar]").forEach((el) => renderBar(el, st));
+    document.documentElement.dataset.liveState = st.kind;
+    return st;
+  }
+
+  function initStripControls() {
+    document.querySelectorAll("[data-live-strip]").forEach((strip) => {
+      const btn = strip.querySelector("[data-strip-toggle]");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const paused = strip.classList.toggle("is-paused");
+        btn.setAttribute("aria-pressed", String(paused));
+        btn.setAttribute("aria-label", paused ? "Reanudar la franja animada" : "Pausar la franja animada");
+      });
+    });
+    let t;
+    window.addEventListener("resize", () => {
+      clearTimeout(t);
+      t = setTimeout(() => document.querySelectorAll("[data-live-strip] .announcement-track").forEach(fillTrack), 150);
+    });
+  }
+
+  // Clicks are measured as clicks: a WhatsApp inquiry is effective only when
+  // the team receives it, which this page cannot know. No personal data.
+  document.addEventListener("click", (event) => {
+    const a = event.target.closest("[data-live-action]");
+    if (!a) return;
+    track(a.dataset.actionKind === "inquiry" ? "inperson_inquiry_click" : "inperson_details_click", {
+      placement: a.dataset.liveAction,
+      page: location.pathname
+    });
+  });
+
+  window.VOSS_LIVE = { resolve, render };
+
+  const start = () => { render(); initStripControls(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

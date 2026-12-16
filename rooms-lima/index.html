@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>VOSS Rooms | Directorio de salas de póker en Lima</title>
+    <title>Directorio de mesas presenciales | VOSS Poker</title>
     <meta name="description" content="Consulta establecimientos de póker en Lima, sus horarios publicados, modalidades, distritos y actualizaciones de información.">
     <!--
       DEMO DATA: while data/catalog.js has INCLUDE_DEMO = true this page must
@@ -19,14 +19,14 @@
     <meta property="og:locale" content="es_PE">
     <meta property="og:site_name" content="VOSS">
     <meta property="og:url" content="https://vosspoker.org/rooms-lima">
-    <meta property="og:title" content="VOSS Rooms | Directorio de salas de póker en Lima">
+    <meta property="og:title" content="Póker en vivo · Directorio de mesas presenciales | VOSS Poker">
     <meta property="og:description" content="Consulta establecimientos de póker en Lima, sus horarios publicados, modalidades, distritos y actualizaciones de información.">
     <meta property="og:image" content="https://vosspoker.org/rooms-lima/assets/brand/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="VOSS Rooms, directorio de salas de póker en Lima">
+    <meta property="og:image:alt" content="Póker en vivo · Directorio de mesas presenciales de VOSS Poker en Lima">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="VOSS Rooms | Directorio de salas de póker en Lima">
+    <meta name="twitter:title" content="Póker en vivo · Directorio de mesas presenciales | VOSS Poker">
     <meta name="twitter:description" content="Horarios publicados, modalidades y distritos de los establecimientos de póker de Lima.">
     <meta name="twitter:image" content="https://vosspoker.org/rooms-lima/assets/brand/og-image.jpg">
 
@@ -34,15 +34,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
     <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Fonts load without blocking the first render (system fallback until ready). -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"></noscript>
-    <link rel="stylesheet" href="/rooms-lima/styles/tokens.css?v=1.0.0">
-    <link rel="stylesheet" href="/rooms-lima/styles/app.css?v=1.0.0">
-    <link rel="modulepreload" href="/rooms-lima/app.js?v=1.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/tokens.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/app.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/glass.css?v=2.0.0">
+    <link rel="stylesheet" href="/rooms-lima/styles/immersive.css">
+    <link rel="modulepreload" href="/rooms-lima/app.js?v=3.0.0">
     <link rel="modulepreload" href="/rooms-lima/main.js">
     <link rel="modulepreload" href="/rooms-lima/data/config.js">
     <link rel="modulepreload" href="/rooms-lima/data/catalog.js">
@@ -61,16 +57,24 @@
     <link rel="modulepreload" href="/rooms-lima/components/sheet.js">
     <link rel="modulepreload" href="/rooms-lima/components/filters.js">
     <link rel="modulepreload" href="/rooms-lima/components/more.js">
-    <script type="module" src="/rooms-lima/app.js?v=1.0.0"></script>
-  </head>
+    <link rel="modulepreload" href="/rooms-lima/components/glass.js">
+    <script type="module" src="/rooms-lima/app.js?v=3.0.0"></script>
+  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=1"></script></head>
   <body>
+    <!-- Obsidian Glass ambient light (layers 0–3): static gradients moved only by transforms. -->
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient__light ambient__light--a"></span>
+      <span class="ambient__light ambient__light--b"></span>
+      <span class="ambient__light ambient__light--c"></span>
+      <span class="ambient__grain"></span>
+    </div>
     <a class="skip-link" href="#main">Saltar al contenido</a>
 
     <header class="topbar">
       <div class="topbar__inner">
-        <a class="brand" href="#/" aria-label="VOSS Rooms, ir a la agenda">
-          <span class="brand__mark"><img src="/rooms-lima/assets/brand/voss-v-96.webp" srcset="/rooms-lima/assets/brand/voss-v-96.webp 1x, /rooms-lima/assets/brand/voss-v-192.webp 2x" width="20" height="24" alt=""></span>
-          <span class="brand__word">VOSS</span><span class="brand__product">Rooms</span>
+        <a class="brand" href="#/" aria-label="VOSS Poker, Directorio de mesas presenciales: ir a la agenda">
+          <span class="brand__mark"><img src="/rooms-lima/assets/brand/voss-v-96.webp" srcset="/rooms-lima/assets/brand/voss-v-96.webp 1x, /rooms-lima/assets/brand/voss-v-192.webp 2x" width="24" height="29" alt=""></span>
+          <span class="brand__word">VOSS</span><span class="brand__product">Directorio</span>
         </a>
         <nav class="topnav" aria-label="Secciones">
           <a class="topnav__link" href="#/" data-tab="agenda">Agenda</a>
@@ -84,6 +88,7 @@
           </button>
         </div>
       </div>
+      <p class="demo-flag" id="demo-flag"><span class="demo-flag__dot" aria-hidden="true"></span><strong>Entorno de demostración</strong><span class="demo-flag__sep" aria-hidden="true">·</span><span>datos ficticios</span></p>
     </header>
 
     <div class="netbar" id="netbar" role="status" hidden>
@@ -99,11 +104,12 @@
       <section class="view" id="view-sala" data-view="sala" aria-labelledby="room-title" hidden></section>
       <section class="view" id="view-mas" data-view="mas" aria-labelledby="more-title" hidden></section>
       <noscript>
-        <div class="page page--narrow"><p class="empty__title">VOSS Rooms necesita JavaScript para mostrar la agenda.</p><p class="empty__text">Actívalo en tu navegador o visita <a href="/">vosspoker.org</a>.</p></div>
+        <div class="page page--narrow"><p class="empty__title">El Directorio de mesas presenciales necesita JavaScript para mostrar la agenda.</p><p class="empty__text">Actívalo en tu navegador o visita <a href="/">vosspoker.org</a>.</p></div>
       </noscript>
     </main>
 
-    <nav class="tabbar" aria-label="Navegación principal">
+    <nav class="tabbar" aria-label="Secciones del directorio">
+      <span class="tabbar__indicator" aria-hidden="true"></span>
       <a class="tab" href="#/" data-tab="agenda">
         <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
         <span>Agenda</span>

@@ -2,17 +2,42 @@
 import { icon } from "./icons.js";
 import { esc, initials } from "../utilities/text.js";
 import { whatsappUrl } from "../utilities/contact.js";
+import { MODALITIES, MODALITIES_LONG, DOUBLE_BOARD } from "../data/catalog.js";
 
 /** Status pill: icon + readable label (never colour alone). */
 export function statusBadge(status, { compact = false } = {}) {
   return `<span class="badge badge--${status.tone}${compact ? " badge--compact" : ""}">${icon(status.icon, { size: 14 })}<span>${esc(status.label)}</span></span>`;
 }
 
-/** Room logo, or a typographic monogram when the room has no logo. */
+/**
+ * Inline custom properties carrying the room's identity colour.
+ * Used by the logo glow and the light wash it projects on its card.
+ */
+export function accentStyle(room) {
+  const a = room.accentColor;
+  return a ? ` style="--accent: ${a.hex}; --accent-rgb: ${a.rgb}"` : "";
+}
+
+/**
+ * Room logo on its own glass plinth, lit by the room's identity colour.
+ * Without a logo it renders a typographic monogram in the same plinth.
+ */
 export function roomLogo(room, size = "md") {
-  const mono = `<span class="logo logo--${size} logo--fallback" aria-hidden="true">${esc(initials(room.name))}</span>`;
-  if (!room.logo) return mono;
-  return `<span class="logo logo--${size}"><img src="${esc(room.logo)}" alt="" width="64" height="64" loading="lazy" decoding="async" data-fallback="${esc(initials(room.name))}"></span>`;
+  const mono = initials(room.name);
+  if (!room.logo) {
+    return `<span class="logo logo--${size} logo--fallback"${accentStyle(room)} aria-hidden="true">${esc(mono)}<i class="foil"></i></span>`;
+  }
+  return `<span class="logo logo--${size}"${accentStyle(room)}><img src="${esc(room.logo)}" alt="" width="96" height="96" loading="lazy" decoding="async" data-fallback="${esc(mono)}"></span>`;
+}
+
+/** Compact modality keycaps (NLH · PLO4 …) plus the Double Board feature. */
+export function gameTags(modalities = [], doubleBoard = false, { tag = "span" } = {}) {
+  const items = modalities.map(
+    (m) => `<${tag} class="key"><abbr title="${esc(MODALITIES_LONG[m] || m)}">${esc(MODALITIES[m] || m)}</abbr></${tag}>`
+  );
+  if (doubleBoard) items.push(`<${tag} class="key key--feature" title="${esc(DOUBLE_BOARD.long)}">${icon("layers", { size: 12 })}${esc(DOUBLE_BOARD.label)}</${tag}>`);
+  const wrap = tag === "li" ? "ul" : "span";
+  return `<${wrap} class="keys"${wrap === "ul" ? ' role="list"' : ""}>${items.join("")}</${wrap}>`;
 }
 
 /** Responsive photo. `illustrative` photos carry a visible label. */
@@ -30,10 +55,6 @@ export function photoFallback(room) {
     <span class="photo-fallback__name" aria-hidden="true">${esc(room.name)}</span>
     <span class="photo-fallback__note" aria-hidden="true">${icon("image", { size: 14 })}Fotografía pendiente</span>
   </div>`;
-}
-
-export function demoTag() {
-  return `<span class="tag tag--demo" title="Establecimiento ficticio de demostración">Demo</span>`;
 }
 
 export function emptyState({ iconName = "info", title, text = "", action = "" }) {

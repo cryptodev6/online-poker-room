@@ -13,24 +13,60 @@ export const INCLUDE_DEMO = true;
 
 /* ---------- Vocabularios ---------- */
 
-export const CATEGORIES = {
-  torneo: "Torneo",
-  cash: "Cash",
-};
+/*
+  VOSS Rooms publica una sola categoría de programación: mesas de cash.
+  Por eso la interfaz no muestra categorías. Cada horario indica una o
+  varias modalidades (`modalities`) y, opcionalmente, el formato
+  complementario Double Board (`doubleBoard: true`).
+*/
 
+/** Modalidades: clave → etiqueta corta (filtros, agenda, tarjetas). */
 export const MODALITIES = {
-  nlh: "Hold'em No Limit",
-  plo: "Pot Limit Omaha",
-  plo5: "PLO de 5 cartas",
-  mixtos: "Juegos mixtos",
+  nlh: "NLH",
+  plo4: "PLO4",
+  plo5: "PLO5",
+  plo6: "PLO6",
 };
 
-/** Etiquetas cortas para las filas compactas de la agenda. */
-export const MODALITIES_SHORT = {
-  nlh: "NL Hold'em",
-  plo: "PLO",
-  plo5: "PLO 5",
-  mixtos: "Mixtos",
+/** Nombre completo de cada modalidad (ficha y lectores de pantalla). */
+export const MODALITIES_LONG = {
+  nlh: "No Limit Hold'em",
+  plo4: "Pot Limit Omaha de 4 cartas",
+  plo5: "Pot Limit Omaha de 5 cartas",
+  plo6: "Pot Limit Omaha de 6 cartas",
+};
+
+/** Característica complementaria del formato (no es una modalidad). */
+export const DOUBLE_BOARD = { label: "Double Board", long: "Formato Double Board (dos tableros)" };
+
+/*
+  Color de identidad del establecimiento (campo opcional `accent`).
+  Solo representa su identidad gráfica: genera la luz difusa alrededor
+  del logotipo. Nunca expresa horarios, ocupación ni disponibilidad.
+  Acepta una de estas claves o un color hexadecimal propio ("#RRGGBB").
+  Sin `accent` se usa la luz esmeralda neutra (DEFAULT_ACCENT).
+*/
+export const ACCENTS = {
+  champagne: "#d1b47b",
+  esmeralda: "#2fbf7a",
+  petroleo: "#2e9cab",
+  plata: "#b8c3cc",
+  burdeos: "#c0475f",
+  amatista: "#9b74d9",
+  ambar: "#e39b3d",
+};
+export const DEFAULT_ACCENT = "#1c8856";
+
+/*
+  Campos opcionales de la sección "El equipo" (objeto `team`).
+  Publicar solo nombres públicos, marcas o seudónimos autorizados.
+  Un campo vacío u omitido no se muestra.
+*/
+export const TEAM_LABELS = {
+  organizer: "Organizador",
+  dealer: "Dealer",
+  staff: "Equipo de atención",
+  hospitality: "Hospitalidad",
 };
 
 export const SOURCES = {
@@ -69,7 +105,15 @@ export const SERVICE_LABELS = {
     zone: "Zona o barrio",              // opcional
     reference: "Referencia pública autorizada.",  // nunca una dirección privada
     description: "Descripción editorial breve.",
-    modalities: ["nlh"],                // claves de MODALITIES
+    modalities: ["nlh", "plo4"],        // claves de MODALITIES
+    doubleBoard: false,                 // true si ofrece mesas Double Board
+    accent: "champagne",                // opcional: clave de ACCENTS o "#RRGGBB"
+    team: {                             // opcional: solo nombres públicos autorizados
+      organizer: "Marca o nombre público del organizador",
+      dealer: "",                       // vacío u omitido = no se muestra
+      staff: "",
+      hospitality: "",
+    },
     services: { ambience: "…" },        // solo campos verificados (SERVICE_LABELS)
     source: { type: "contacto-directo" },
     lastReviewed: "2026-12-15",
@@ -81,8 +125,8 @@ export const rooms = [];
 
 /* ---------- Programación real ----------
   Fecha única:
-  { id: "sala-torneo-15dic", roomId: "nombre-unico", date: "2026-12-15", start: "20:00",
-    category: "torneo", modality: "nlh", title: "Torneo semanal",
+  { id: "sala-omaha-15dic", roomId: "nombre-unico", date: "2026-12-15", start: "20:00",
+    modalities: ["plo4", "plo5"], doubleBoard: true, title: "Mesa de Omaha",
     description: "Texto oficial disponible.", source: { type: "sala-oficial" },
     verification: "publicado", updatedAt: "2026-12-14T18:20:00-05:00" }
 

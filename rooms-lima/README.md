@@ -1,10 +1,10 @@
-# VOSS Rooms — Lima · v1.0.0
+# VOSS Rooms — Lima · v2.0.0 «Obsidian Glass»
 
 Directorio informativo de establecimientos y agendas de póker de Lima, integrado en vosspoker.org.
 
 - Ruta pública prevista: `https://vosspoker.org/rooms-lima`
 - Vista local: `http://localhost:8080/rooms-lima/` (ver «Ejecución local»)
-- Estado: **V1 con datos de demostración**. No está desplegada.
+- Estado: **V2 (rediseño visual Obsidian Glass) con datos de demostración**. No está desplegada.
 
 Para editar contenidos (salas, horarios, fotos, contacto) lee **[CONTENT-GUIDE.md](CONTENT-GUIDE.md)**.
 Las pruebas realizadas y sus resultados están en **[QA.md](QA.md)**.
@@ -40,7 +40,8 @@ rooms-lima/
 │   ├── more.js             Pantalla «Más»
 │   ├── rooms.js            Tarjetas del directorio y ficha de establecimiento
 │   ├── sheet.js            Bottom sheets y modal (sobre <dialog> nativo)
-│   └── ui.js               Insignias de estado, logotipos, fotos, estados vacíos, acciones de contacto
+│   ├── ui.js               Insignias de estado, logotipos con luz de identidad, modalidades, fotos, contacto
+│   └── glass.js            Cristal interactivo (luz bajo el cursor / al tocar), pausa de la luz ambiental, teclado
 ├── utilities/
 │   ├── time.js             Fechas y horas siempre en America/Lima (nunca la zona del dispositivo)
 │   ├── status.js           Sistema de estados editoriales y temporales
@@ -49,7 +50,8 @@ rooms-lima/
 │   └── text.js             Escapado HTML, búsqueda sin tildes, plantillas
 ├── styles/
 │   ├── tokens.css          Variables de diseño (color, tipografía, espaciado, radios, movimiento)
-│   └── app.css             Componentes y composición (mobile-first + tablet + escritorio)
+│   ├── app.css             Estructura y componentes V1 (incluye el calendario aprobado, sin cambios)
+│   └── glass.css           Capa visual V2 Obsidian Glass (luz ambiental, cristal, logotipos, navegación flotante)
 ├── assets/
 │   ├── brand/              Logotipo VOSS recortado del original (assets/logo-web.jpeg) e imagen OG
 │   ├── rooms/<slug>/       Una carpeta por establecimiento (logotipo y fotografías)
@@ -105,22 +107,46 @@ Ninguna en tiempo de ejecución salvo Google Fonts (si no carga, se usan fuentes
 
 | Componente | Archivo | Notas |
 |---|---|---|
-| Encabezado (logo VOSS + Rooms, «Lima, Perú», calendario) | `index.html` | 60 px móvil / 68 px escritorio, respeta safe-area superior |
-| Navegación inferior (Agenda · Salas · Más) | `index.html`, `app.css` | En escritorio se convierte en navegación superior |
+| Encabezado (logo VOSS + Rooms, «Lima, Perú», calendario) | `index.html`, `glass.css` | 64 px móvil / 72 px escritorio, logo VOSS 40/46 px, aviso global «Entorno de demostración» |
+| Navegación inferior flotante (Agenda · Salas · Más) | `index.html`, `glass.css` | Cápsula de cristal separada 16 px de los bordes, indicador lima deslizante, se aparta con el teclado; en escritorio, navegación superior |
 | Selector semanal | `calendar.js › weekStrip` | Pulsar, flechas, gesto horizontal, «Hoy», días sin horarios atenuados |
 | Calendario mensual | `calendar.js › monthCalendar` | Bottom sheet en móvil, panel lateral en escritorio; teclado (flechas, RePág/AvPág) |
-| Agenda cronológica | `agenda.js` | Agrupa Mañana/Tarde/Noche solo con ≥ 5 registros (`config.groupThreshold`) |
-| Filtros | `filters.js`, `sheet.js` | Fecha, categoría, distrito, modalidad, estado; contador de resultados en vivo |
-| Directorio | `rooms.js › roomCard` | Búsqueda sin tildes/mayúsculas, distritos generados del catálogo |
-| Ficha | `rooms.js › roomDetail` | Carrusel manual, referencia aproximada, programación por fecha, correcciones |
+| Agenda cronológica | `agenda.js` | Tarjetas de cristal: logotipo 62 px, nombre en 2 líneas, hora destacada, modalidades; solo marca estados que requieren atención. Agrupa Mañana/Tarde/Noche con ≥ 5 registros |
+| Filtros | `filters.js`, `sheet.js` | Chips rápidos multiselección NLH · PLO4 · PLO5 · PLO6 · Double Board; panel con fecha, modalidad, formato, distrito y estado; contador en vivo |
+| Directorio | `rooms.js › roomCard` | Foto que se funde con el cristal, logotipo superpuesto con luz de identidad, descripción, modalidades |
+| Ficha | `rooms.js › roomDetail` | Carrusel manual, logotipo de 90/108 px, programación con estado y procedencia, «El equipo», referencia aproximada, correcciones |
 | Ampliación de fotos | `carousel.js` + `#lightbox` | Abre en la foto actual |
 | Estados | `status.js`, `ui.js › statusBadge` | Icono + texto + color; nunca solo color |
 
 ## 8. Sistema de diseño
 
-Todos los valores están en `styles/tokens.css`.
+Todos los valores están en `styles/tokens.css`. Los tokens V1 (primera parte del archivo) no cambiaron: el calendario aprobado los sigue usando. Los parámetros V2 están en el bloque **OBSIDIAN GLASS** (prefijo `--og-`).
 
-- **Color**: fondos verde bosque (`#070C0A`, `#0B1510`), superficies `#101D16 → #192C21`, lima `#B7ED68` para selección e interacción, dorado `#C9AC72` solo para identidad editorial (distrito, monogramas, etiqueta Demo). Se aclaró ligeramente *Text Muted* (`#8A9B90`) para garantizar contraste AA.
+### 8.1 Obsidian Glass (V2)
+
+Capas de profundidad: 0 fondo obsidiana · 1 luz esmeralda principal · 1 luz verde bosque secundaria · 2 reflejo champagne · 3 textura microscópica · 4 cristal · 5 contenido · 6 logotipos iluminados · 7 navegación flotante · 8 paneles.
+
+| Qué ajustar | Token | Valor |
+|---|---|---|
+| Intensidad luz principal / secundaria / champagne | `--og-light-main` / `--og-light-second` / `--og-light-champagne` | 0.62 / 0.46 / 0.09 |
+| Ciclo de cada luz | `--og-light-main-cycle` / `-second-cycle` / `-champagne-cycle` | 28 s / 36 s / 45 s |
+| Textura y viñeta | `--og-grain` / `--og-vignette` | 0.045 / 0.55 |
+| Opacidad del cristal (tarjetas) | `--og-glass-alpha` | 0.5 (menos = más transparente) |
+| Opacidad barras / paneles (con desenfoque) | `--og-glass-alpha-bar` / `--og-glass-alpha-sheet` | 0.6 / 0.84 |
+| Desenfoque (solo barras y paneles) | `--og-blur` | 22px |
+| Reflejo interior / borde superior / borde inferior / destello de esquina | `--og-glass-sheen` / `--og-edge-top` / `--og-edge-bottom` / `--og-edge-corner` | 0.075 / 0.24 / 0.035 / 0.42 |
+| Luz de identidad del logotipo (cercana / lejana) | `--og-logo-glow-near` / `--og-logo-glow-far` | 0.5 / 0.26 |
+| Reflejo de identidad sobre la tarjeta | `--og-card-wash` | 0.16 |
+| Luz interactiva (cursor / toque) | `--og-spot` | 0.11 |
+| Respuesta táctil / recuperación / luz / elevación / indicador | `--og-press-in` / `--og-press-out` / `--og-light-in` / `--og-lift` / `--og-indicator` | 100 / 220 / 260 / 180 / 420 ms |
+
+Rendimiento: las luces son gradientes radiales estáticos que solo se mueven con `transform` (sin `filter: blur` animado); se pausan con la página oculta y quedan fijas con «reducir movimiento» (la composición estática conserva la iluminación). El desenfoque de fondo se limita a la cabecera, la barra inferior y los paneles; las tarjetas son translúcidas sin desenfoque. La luz interactiva escribe dos propiedades CSS como máximo una vez por fotograma.
+
+Color de identidad por sala: campo `accent` del catálogo (ver CONTENT-GUIDE.md). Se convierte en `--accent` / `--accent-rgb` en línea sobre la tarjeta, el logotipo y la ficha.
+
+### 8.2 Base V1 (vigente)
+
+- **Color**: fondos verde bosque (`#070C0A`, `#0B1510`), superficies `#101D16 → #192C21`, lima `#B7ED68` para selección e interacción, dorado `#C9AC72` solo para identidad editorial (distrito, monogramas). Se aclaró ligeramente *Text Muted* (`#8A9B90`) para garantizar contraste AA.
 - **Tipografía**: Manrope 28/21/17 px para títulos, horas y nombres; Inter 15/13,5/12,5 px para interfaz. Horas y fechas con cifras tabulares.
 - **Espaciado** en múltiplos de 4; márgenes laterales 16 px (20 px desde 400 px de ancho); radios 14–18 px.
 - **Movimiento**: fecha 180 ms, sección 180 ms, ficha 240 ms, filtros 260 ms, selección 120 ms, expansión 200 ms, foto 250 ms. Todo se desactiva con «reducir movimiento».

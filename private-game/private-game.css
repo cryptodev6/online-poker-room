@@ -1,0 +1,21 @@
+/* /private-game/ — Mesa privada. Builds on /assets/home/home.css. */
+.live-hero--page{min-height:min(88svh,820px)}
+.friday-info{padding:clamp(72px,9vw,120px) 0;background:linear-gradient(180deg,#06130d,#050b08)}
+.friday-info .eyebrow{color:var(--h-champagne)}
+.friday-info h2{margin:0 0 40px;font:900 clamp(2.2rem,4vw,3.8rem)/1 var(--display);letter-spacing:-.04em;color:var(--h-ivory)}
+.friday-info__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.friday-info__grid article{padding:26px;border:1px solid #d9c58a33;background:#0b2117a6}
+.friday-info__n{color:var(--h-champagne);font-size:.7rem;font-weight:850;letter-spacing:.16em}
+.friday-info h3{margin:14px 0 10px;font:900 1.35rem/1.1 var(--display);color:#fff}
+.friday-info__grid p{margin:0;color:#cdd6c6;font-size:.95rem;line-height:1.6}
+.friday-contact{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:40px;padding:28px;border:1px solid #d9c58a59;background:#0a1a11}
+.friday-contact h3{margin:0 0 8px;color:#fff;font:900 1.3rem/1.1 var(--display)}
+.friday-contact p{margin:0;color:#cdd6c6;max-width:56ch}
+.friday-links{padding:0 0 clamp(72px,9vw,110px);background:#050b08}
+.friday-links__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.friday-links a{display:flex;flex-direction:column;gap:8px;padding:28px;border:1px solid #2ea36a4d;background:radial-gradient(ellipse at 90% 0%,#1c885626,transparent 60%),#07140e;transition:border-color .2s}
+.friday-links a:hover{border-color:#4cc489}
+.friday-links small{color:#6fd39f;font-size:.62rem;font-weight:850;letter-spacing:.16em}
+.friday-links strong{color:#fff;font:900 1.5rem/1.1 var(--display)}
+.friday-links span{color:#b8c6b6;font-size:.88rem}
+@media(max-width:860px){.friday-info__grid,.friday-links__grid{grid-template-columns:1fr}.friday-contact{flex-direction:column;align-items:flex-start}}

@@ -4,7 +4,7 @@ const config = window.VOSS_CONFIG || {};
 const messages = {
  estandar: 'Hola, quiero información sobre la habitación estándar de Voss Birthday Medellín 2026, del 7 al 21 de diciembre. ¿Me compartes disponibilidad, fotos y condiciones?',
  premium: 'Hola, quiero separar una habitación premium para Voss Birthday Medellín del 7 al 21 de diciembre de 2026. ¿Me compartes disponibilidad, fotos y condiciones?',
- disponibilidad: 'Hola Alexander, quiero ver disponibilidad para Voss Birthday Medellín 2026, del 7 al 21 de diciembre.',
+ disponibilidad: 'Hola VOSS, quiero ver disponibilidad para Voss Birthday Medellín 2026, del 7 al 21 de diciembre.',
  info: 'Hola, quiero más información sobre Voss Birthday Medellín 2026 y las condiciones de reserva.',
  fotos: 'Hola, quisiera ver fotos reales, ubicación y características de la casa y las habitaciones de Voss Birthday Medellín 2026.'
 };

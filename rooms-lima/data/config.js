@@ -1,11 +1,20 @@
 /*
-  VOSS Rooms — product configuration.
+  Directorio de mesas presenciales (VOSS Poker) — product configuration.
   Edit this file to change the editorial contact or global rules.
   See CONTENT-GUIDE.md › "Contacto editorial".
 */
 export const config = Object.freeze({
-  product: "VOSS Rooms",
-  version: "1.0.0",
+  // Naming is centralised here (VOSS-Claude-Code.md). The URL stays /rooms-lima,
+  // but "Rooms Lima" / "VOSS Rooms" must not appear as a visible name.
+  product: "Directorio de mesas presenciales",
+  naming: Object.freeze({
+    publicName: "Póker en vivo · Directorio de mesas presenciales",
+    nav: "Directorio de mesas",
+    title: "Directorio de mesas presenciales",
+    short: "Directorio",
+    brand: "VOSS Poker",
+  }),
+  version: "2.0.0",
   city: Object.freeze({
     id: "lima",
     name: "Lima",
@@ -22,13 +31,13 @@ export const config = Object.freeze({
     // Leave empty ("") to hide every WhatsApp action without breaking links.
     whatsapp: "573007068986",
     messages: Object.freeze({
-      general: "Hola, VOSS. Tengo una consulta sobre la información del directorio VOSS Rooms.",
+      general: "Hola, VOSS. Tengo una consulta sobre la información del Directorio de mesas presenciales.",
       correction: "Hola, VOSS. Quiero reportar una corrección sobre la información publicada de {sala} para el {fecha}.",
-      correctionGeneral: "Hola, VOSS. Quiero reportar información incorrecta publicada en el directorio VOSS Rooms.",
+      correctionGeneral: "Hola, VOSS. Quiero reportar información incorrecta publicada en el Directorio de mesas presenciales.",
       update: "Hola, VOSS. Quiero comunicar una actualización sobre {sala}.",
-      updateGeneral: "Hola, VOSS. Quiero comunicar una actualización para el directorio VOSS Rooms.",
-      join: "Hola, VOSS. Represento a un establecimiento de Lima y quiero solicitar su incorporación a VOSS Rooms.",
-      editorial: "Hola, VOSS. Quiero contactar con el equipo editorial de VOSS Rooms.",
+      updateGeneral: "Hola, VOSS. Quiero comunicar una actualización para el Directorio de mesas presenciales.",
+      join: "Hola, VOSS. Represento a un establecimiento de Lima y quiero solicitar su incorporación al Directorio de mesas presenciales.",
+      editorial: "Hola, VOSS. Quiero contactar con el equipo editorial del Directorio de mesas presenciales.",
     }),
   }),
 

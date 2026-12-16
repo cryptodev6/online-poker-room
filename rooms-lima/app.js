@@ -1,12 +1,12 @@
 /*
-  VOSS Rooms — entry point.
+  Directorio de mesas presenciales — entry point.
   Loads the application module; if any module (catalog, components) fails
   to load, shows a friendly error instead of an empty page.
 */
 import("./main.js")
   .then((m) => m.default())
   .catch((err) => {
-    console.error("[VOSS Rooms]", err);
+    console.error("[Directorio]", err);
     const view = document.getElementById("view-agenda");
     if (!view) return;
     view.hidden = false;

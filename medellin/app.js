@@ -10,9 +10,9 @@ const CONFIG = {
 };
 
 const whatsappCopy = {
-  general: "Hola Alexander, quiero mi spot para Voss Experience Medellín del 1 al 8 de noviembre de 2026. ¿Me compartes disponibilidad, fotos del departamento y condiciones?",
-  standard: "Hola Alexander, quiero el Spot Standard de Voss Experience Medellín (1–8 noviembre 2026). ¿Hay lugar? Me gustaría ver el departamento y las condiciones.",
-  premium: "Hola Alexander, quiero el Spot Premium de Voss Experience Medellín (1–8 noviembre 2026). ¿Hay lugar? Me gustaría ver la habitación y las condiciones."
+  general: "Hola VOSS, quiero mi spot para Voss Experience Medellín del 1 al 8 de noviembre de 2026. ¿Me compartes disponibilidad, fotos del departamento y condiciones?",
+  standard: "Hola VOSS, quiero el Spot Standard de Voss Experience Medellín (1–8 noviembre 2026). ¿Hay lugar? Me gustaría ver el departamento y las condiciones.",
+  premium: "Hola VOSS, quiero el Spot Premium de Voss Experience Medellín (1–8 noviembre 2026). ¿Hay lugar? Me gustaría ver la habitación y las condiciones."
 };
 
 document.querySelectorAll("[data-whatsapp]").forEach(function (link) {
