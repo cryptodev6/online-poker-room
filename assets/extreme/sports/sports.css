@@ -1,0 +1,82 @@
+/* =========================================================
+   VOSS SPORTS — THE STADIUM REVEAL (home · 04 / Deportes)
+   Scroll vars on #sky (stage.js): --turf --lines --glow --expand --dim --sx --exit
+   All default to 0, so Ruleta / Blackjack / Baccarat render exactly as before.
+   ========================================================= */
+
+/* ---- Fase B: el salón se apaga, el paño se vuelve césped, la curva dorada se vuelve luz ---- */
+body.home .hall{opacity:calc(var(--ruby,0) * (1 - var(--dim,0) * .92));filter:brightness(calc(1 - var(--dim,0) * .55))}
+body.home .felt{overflow:hidden;
+  transform:scaleX(calc(1.35 + var(--expand,0) * .75)) translateY(calc(var(--expand,0) * -9%));
+  border-top-color:color-mix(in srgb,#fff6e0 calc(var(--glow,0) * 100%),#e8b465);
+  box-shadow:0 calc(var(--glow,0) * -3px) calc(var(--glow,0) * 38px) rgba(255,243,214,calc(var(--glow,0) * .8))}
+.st-turf{position:absolute;inset:0;opacity:var(--turf,0);pointer-events:none;
+  background:radial-gradient(ellipse at 70% 0%,rgba(184,244,103,.2),transparent 55%),
+    repeating-linear-gradient(90deg,#0a3f26 0 6.5%,#12603b 6.5% 13%),#07190f}
+.st-turf:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,transparent 30%,#020c08cc 80%)}
+.st-turf svg{position:absolute;left:40%;width:54%;top:8%;height:80%;transform:perspective(900px) rotateX(48deg);transform-origin:50% 100%;
+  fill:none;stroke:#fff9e9;stroke-width:2.6;stroke-opacity:.9;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lines,0))}
+
+/* ---- Fases C/D: el estadio ---- */
+#stadium{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;visibility:hidden;
+  /* feathered reveal growing out of the table */
+  --rv:radial-gradient(ellipse calc(var(--sx,0) * 160%) calc(var(--sx,0) * 135%) at 70% 72%,#000 62%,transparent 100%);
+  -webkit-mask-image:var(--rv);mask-image:var(--rv);contain:strict}
+#stadium>*{position:absolute;inset:0}
+.st-plate{inset:-4%;background:#020c08 center/cover no-repeat;will-change:transform}
+#stadium.is-armed .st-plate{background-image:url(stadium-desktop.webp);background-position:62% 50%}
+/* zona de legibilidad oscura a la izquierda; acción a la derecha y al centro */
+.st-plate:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#020c08 0%,rgba(2,12,8,.9) 24%,rgba(2,12,8,.45) 44%,rgba(2,12,8,0) 60%),
+    linear-gradient(#020c08 0%,rgba(2,12,8,0) 22%,rgba(2,12,8,0) 80%,#020c08 100%)}
+
+.st-fog{opacity:calc(var(--sx,0) * (1 - var(--exit,0) * .5));mix-blend-mode:screen}
+.st-fog i{position:absolute;width:70vmax;height:40vmax;border-radius:50%;filter:blur(40px);
+  background:radial-gradient(closest-side,rgba(28,136,86,.32),rgba(5,54,34,.12) 60%,transparent);animation:st-fog 26s ease-in-out infinite alternate}
+.st-fog i:nth-child(1){left:30%;top:46%}
+.st-fog i:nth-child(2){left:52%;top:18%;animation-duration:34s;animation-delay:-9s;background:radial-gradient(closest-side,rgba(231,200,140,.16),transparent)}
+.st-fog i:nth-child(3){left:-10%;top:62%;animation-duration:40s;animation-delay:-20s}
+@keyframes st-fog{to{transform:translate3d(-8vw,-3vh,0) scale(1.15)}}
+
+/* reflectores: halo + haz volumétrico; se encienden escalonados (--on) */
+.st-rig{will-change:transform}
+.st-rig i{position:absolute;width:0;height:0;opacity:var(--on,0);animation:st-breathe 3.6s ease-in-out var(--d,0s) infinite alternate}
+.st-rig i:before{content:"";position:absolute;left:-7vmin;top:-7vmin;width:14vmin;height:14vmin;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,#fffdf5 0%,rgba(255,246,224,.85) 10%,rgba(231,200,140,.35) 32%,transparent)}
+.st-rig b{position:absolute;left:-9vmin;top:0;width:18vmin;transform-origin:50% 0;mix-blend-mode:screen;filter:blur(5px);
+  background:linear-gradient(rgba(255,246,224,.42),rgba(231,200,140,.13) 45%,rgba(28,136,86,0));
+  clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+@keyframes st-breathe{from{filter:brightness(1)}to{filter:brightness(.82)}}
+
+.st-athletes img{position:absolute;width:auto;max-width:none;object-fit:contain;will-change:transform,opacity;opacity:0;
+  filter:drop-shadow(0 0 1px rgba(28,136,86,.9)) drop-shadow(-12px 0 30px rgba(28,136,86,.35)) drop-shadow(0 30px 40px #000a)}
+.st-athletes .is-back{filter:brightness(.82) blur(.4px) drop-shadow(0 0 1px rgba(28,136,86,.8)) drop-shadow(0 20px 30px #000a)}
+.st-3d,.st-fx{width:100%;height:100%}
+#stadium .st-ball2d{right:auto;bottom:auto;left:68%;top:52%;width:min(24vw,40svh);height:auto;margin:-12% 0 0 -12%;opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 30px 40px #000c) drop-shadow(0 0 30px rgba(28,136,86,.35))}
+
+/* salida hacia la biblioteca: sombra progresiva + luz cálida */
+.st-shade{opacity:var(--exit,0);
+  background:radial-gradient(ellipse at 50% 115%,rgba(236,208,154,.28),transparent 58%),linear-gradient(rgba(19,10,3,.25),#130a03 92%)}
+
+/* ---- Texto: 04 / DEPORTES ---- */
+#journey .games.is-sport h2 i{font-style:italic}
+#journey .games.is-sport .game-description{color:#e7c88c;font-weight:650;margin-bottom:8px}
+#journey .games .game-note{font:500 clamp(14px,1.05vw,17px)/1.5 VX,Arial,sans-serif;color:rgba(255,249,233,.8);max-width:38ch;margin:0 0 18px}
+#journey .games .game-note[hidden]{display:none}
+
+@media(max-width:940px){
+  #stadium{--rv:radial-gradient(ellipse calc(var(--sx,0) * 180%) calc(var(--sx,0) * 130%) at 52% 80%,#000 62%,transparent 100%)}
+  #stadium.is-armed .st-plate{background-image:url(stadium-mobile.webp);background-position:50% 100%}
+  .st-plate:after{background:linear-gradient(#020c08 0%,rgba(2,12,8,.92) 30%,rgba(2,12,8,.5) 46%,rgba(2,12,8,0) 60%,rgba(2,12,8,0) 88%,#020c08 100%)}
+  #stadium .st-ball2d{left:54%;top:64%;width:min(50vw,28svh)}
+  .switch{gap:16px}
+  #journey .games.is-sport h2{white-space:normal}
+  #journey .games.is-sport h2 br{display:inline}
+  #journey .games.is-sport h2 i{margin-left:0}
+  .st-turf svg{left:10%;width:80%}
+  #journey .games .game-note{font-size:12.5px;line-height:1.38;margin:0 0 12px}
+}
+@media(max-height:700px) and (max-width:940px){#journey .games .game-note{display:none}}
+@media(max-height:520px){#journey .games .game-note{display:none}}
+@media(prefers-reduced-motion:reduce){.st-fog i,.st-rig i{animation:none}}

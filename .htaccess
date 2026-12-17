@@ -1,5 +1,8 @@
 RewriteEngine On
 
+# ONE BOARD legacy URL: contact directly via WhatsApp.
+RewriteRule ^private-game(?:/index\.html|/)?$ https://wa.me/573007068986 [R=302,L,NE]
+
 # Remove .html extension for all files in all folders
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -9,3 +12,10 @@ RewriteRule ^(.*)$ $1.html [L]
 # Optional: Redirect .html to clean URL for SEO
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
 RewriteRule ^ %1 [R=301,L]
+
+# Revalidate HTML index pages after a deployment.
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </Files>
+</IfModule>

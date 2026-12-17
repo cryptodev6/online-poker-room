@@ -1,6 +1,6 @@
 /* VOSS Extreme 6.1 · home only (body.home). Hero: oneboard.css. */
 body.home{
-  --sx-obsidian:#020c08;--sx-forest:#053622;--sx-glow:#00a862;--sx-title:#49f59a;--sx-radar:#24e88b;
+  --sx-obsidian:#020c08;--sx-forest:#053622;--sx-glow:#6c9a3d;--sx-title:#bdf16e;--sx-radar:#bdf16e;
   --sx-champagne:#e7c88c;--sx-ivory:#fff9e9;
 }
 
@@ -19,28 +19,28 @@ body.home #directorio{--accent:var(--sx-title)}
 body.home #directorio .coast{background-image:linear-gradient(90deg,rgba(2,12,8,.93),rgba(2,12,8,.35) 55%,transparent 78%),url(../coast.webp)}
 body.home #directorio .words small{color:var(--sx-champagne)}
 body.home #directorio .words>a{background:linear-gradient(105deg,var(--sx-title),var(--sx-glow));color:var(--sx-obsidian)}
-body.home #directorio .words>a:hover{box-shadow:0 0 34px rgba(36,232,139,.45)}
+body.home #directorio .words>a:hover{box-shadow:0 0 34px rgba(189,241,110,.45)}
 body.home #directorio .sig-lead{font-weight:700;font-size:clamp(18px,1.6vw,26px);margin:22px 0 0;color:var(--sx-ivory)}
 body.home #directorio .sig-lead+p{margin-top:12px}
 body.home .sig-mods{display:block;margin:0 0 18px;color:var(--sx-champagne);font:800 11px/1.6 VX,Arial,sans-serif;letter-spacing:.18em}
 body.home .sig-feats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 24px;padding:0;list-style:none}
 body.home .sig-feats li{display:flex;align-items:center;gap:8px;color:#d9eee0;font:600 13px VX,Arial,sans-serif}
 body.home .sig-feats svg{width:18px;height:18px;flex:none;stroke:var(--sx-radar);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-body.home #directorio .device figure{outline-color:rgba(36,232,139,.55)}
+body.home #directorio .device figure{outline-color:rgba(189,241,110,.55)}
 body.home #directorio .device figcaption{color:var(--sx-title)}
-body.home #directorio .radar,body.home #directorio .radar:after,body.home #directorio .radar:before{border-color:rgba(36,232,139,.55);box-shadow:0 0 50px rgba(0,168,98,.22),inset 0 0 70px rgba(36,232,139,.16)}
-body.home #directorio .radar:before{background:conic-gradient(transparent 80%,rgba(36,232,139,.28),transparent 100%)}
+body.home #directorio .radar,body.home #directorio .radar:after,body.home #directorio .radar:before{border-color:rgba(189,241,110,.55);box-shadow:0 0 50px rgba(108,154,61,.22),inset 0 0 70px rgba(189,241,110,.16)}
+body.home #directorio .radar:before{background:conic-gradient(transparent 80%,rgba(189,241,110,.28),transparent 100%)}
 body.home .sig-waves{position:absolute;inset:50% auto auto 50%;width:0;height:0;pointer-events:none}
 body.home .sig-waves i{position:absolute;left:0;top:0;width:min(46vw,64svh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid var(--sx-radar);opacity:0;animation:sig-wave 6s cubic-bezier(.2,.6,.3,1) infinite}
 body.home .sig-waves i:nth-child(2){animation-delay:2s}
 body.home .sig-waves i:nth-child(3){animation-delay:4s}
-body.home .sig-waves i.sig-last{animation:none;opacity:calc(var(--sig-out,0) * 1.2);scale:calc(1 + var(--sig-out,0) * 1.4);border-color:#00e889;box-shadow:0 0 40px rgba(0,232,137,.45)}
+body.home .sig-waves i.sig-last{animation:none;opacity:calc(var(--sig-out,0) * 1.2);scale:calc(1 + var(--sig-out,0) * 1.4);border-color:#b8f467;box-shadow:0 0 40px rgba(184,244,103,.45)}
 @keyframes sig-wave{0%{scale:.25;opacity:.75}100%{scale:1.15;opacity:0}}
 body.home .sig-topo,body.home .sig-pulses{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
 body.home .sig-topo{opacity:.55;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 70%);mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 70%)}
-body.home .sig-topo path{fill:none;stroke:rgba(0,168,98,.32);stroke-width:1;vector-effect:non-scaling-stroke}
+body.home .sig-topo path{fill:none;stroke:rgba(108,154,61,.32);stroke-width:1;vector-effect:non-scaling-stroke}
 body.home .sig-pulses{z-index:1}
-body.home .sig-pulses path{fill:none;stroke:var(--sx-radar);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 97;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(36,232,139,.9));animation:sig-pulse 4.2s linear infinite}
+body.home .sig-pulses path{fill:none;stroke:var(--sx-radar);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 97;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(189,241,110,.9));animation:sig-pulse 4.2s linear infinite}
 body.home .sig-pulses path.trail{stroke:rgba(231,200,140,.18);stroke-dasharray:none;filter:none;animation:none}
 body.home .sig-pulses path:nth-of-type(4){animation-delay:1.4s}
 body.home .sig-pulses path:nth-of-type(6){animation-delay:2.8s}
@@ -62,10 +62,10 @@ body.home .sig-pulses .m{display:none}
    ========================================================= */
 body.home #sky{background:radial-gradient(ellipse at 74% 50%,#007947 0%,#063c25 24%,#021a10 47%,#010805 74%)}
 body.home #sky:before{background:linear-gradient(#010805,transparent 18%,transparent 78%,#010805)}
-body.home .space{--accent:#52ffab}
+body.home .space{--accent:#bdf16e}
 body.home .space small{color:#e7c88c}
 body.home .space>a{color:#01140b}
-body.home #planet{filter:drop-shadow(0 0 22px rgba(0,232,137,.55))}
+body.home #planet{filter:drop-shadow(0 0 22px rgba(184,244,103,.55))}
 body.home .sig-space{position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden;
   opacity:calc(1 - (var(--ruby,0) - .55) * 2.6)}
 body.home .sig-space canvas{position:absolute;inset:-6%;width:112%;height:112%}

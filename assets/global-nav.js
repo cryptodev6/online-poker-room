@@ -1,5 +1,5 @@
 (()=>{
-const items=[['/','Inicio'],['/private-game/','Mesa privada'],['/rooms-lima/','Directorio'],['/online/','Póker online'],['/casino/','Casino online'],['/mindset/','El libro'],['/coaching/','Coaching']];
+const items=[['/','Inicio'],['https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima.','ONE BOARD'],['/rooms-lima/','Directorio'],['/online/','Póker online'],['/casino/','Casino online'],['/mindset/','El libro'],['/coaching/','Coaching']];
 const path=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const current=path.startsWith('/clubs/')?3:path.startsWith('/agent/')?4:path.startsWith('/coaching-')?6:items.findIndex(([url])=>url==='/'?path==='/':path.startsWith(url));
 const host=document.createElement('voss-navigation');
@@ -11,7 +11,7 @@ r.innerHTML=`<style>
 @media(max-width:1080px){#toggle{display:flex}nav{display:none}nav.open{display:block;position:absolute;inset:100% 0 auto;padding:10px 6vw 22px;background:#071b13;max-height:calc(100dvh - 100px);overflow:auto;box-shadow:0 16px 32px #0006}nav a,nav button{width:100%;min-height:48px;border-bottom:1px solid #ffffff19}aside{position:static;border:0;padding:0 14px}nav a[aria-current]{box-shadow:none}nav a[aria-current]:after{content:'●';margin-left:auto;font-size:9px}}
 </style><header><a class="logo" href="/" aria-label="VOSS Poker · Inicio"><img width="28" height="34" alt="" src="/rooms-lima/assets/brand/voss-v-96.webp">VOSS POKER</a><button id="toggle" aria-expanded="false" aria-controls="links">Menú ☰</button><nav id="links" aria-label="Navegación principal"></nav></header>`;
 const toggle=r.querySelector('button'),nav=r.querySelector('nav');
-items.forEach(([url,name],i)=>{const a=document.createElement('a');a.href=url;a.textContent=name;if(i===current)a.setAttribute('aria-current','page');nav.append(a)});
+items.forEach(([url,name],i)=>{const a=document.createElement('a');a.href=url;a.textContent=name;if(url.startsWith('https://wa.me/')){a.target='_blank';a.rel='noopener noreferrer';}if(i===current)a.setAttribute('aria-current','page');nav.append(a)});
 const more=document.createElement('button'),sections=document.createElement('aside');
 more.textContent='En esta página ▾';more.setAttribute('aria-controls','sections');sections.id='sections';
 const seen=new Set();

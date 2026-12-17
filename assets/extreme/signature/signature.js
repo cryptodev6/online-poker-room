@@ -64,7 +64,7 @@ function initBridge() {
       const tx = d.left + targets[i][0] * d.width, ty = d.top + targets[i][1] * d.height;
       const g = smooth((q - .1 - (i % 5) * .03) / .75);
       dot.style.transform = `translate(${lerp(sx, tx, g)}px,${lerp(sy, ty, g)}px) scale(${lerp(1.4, .7, g)})`;
-      dot.style.background = g > .6 ? (i % 3 ? "#ffcf7a" : "#49f59a") : "#ffe2a6";
+      dot.style.background = g > .6 ? (i % 3 ? "#ffcf7a" : "#bdf16e") : "#ffe2a6";
     });
   };
 }

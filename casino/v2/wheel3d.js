@@ -1,54 +1,36 @@
 /*
   VOSS Casino · Welcome Wheel 3D (three.js r170, local).
-  Promoción FIJA: la rueda siempre revela el bono de bienvenida. Solo el
-  segmento dorado lleva el bono; el resto son palos y el emblema V (no son
-  premios), de modo que el giro no simula un sorteo.
-  API: createWheel(container, { label, mobile }) → { spin(): Promise, dispose() }
+  Promoción FIJA: la rueda muestra varias ofertas (segments), pero el giro
+  SIEMPRE se detiene en el segmento 0 (US$100 gratis).
+  API: createWheel(container, { segments, mobile }) → { spin(): Promise, dispose() }
+  segments: [{ top: "US$100", bottom: "GRATIS", prize: true }, …] (se repiten hasta N)
 */
 import * as THREE from "/assets/extreme/signature/vendor/three.module.min.js";
 
 const N = 12;
-const BONUS = 0; // índice del segmento dorado
+const BONUS = 0; // índice del segmento donde SIEMPRE cae (US$100 gratis)
 const R1 = .92, R2 = 1.86;
 const ENAMEL = [0x0d0f10, 0x06593a, 0x7a0d18];
 
-function suitPath(g, kind, x, y, s) {
-  g.save(); g.translate(x, y); g.scale(s, s); g.beginPath();
-  if (kind === "heart") {
-    g.moveTo(0, .35); g.bezierCurveTo(-.9, -.25, -.45, -.95, 0, -.45); g.bezierCurveTo(.45, -.95, .9, -.25, 0, .35);
-  } else if (kind === "diamond") {
-    g.moveTo(0, -.6); g.lineTo(.42, 0); g.lineTo(0, .6); g.lineTo(-.42, 0); g.closePath();
-  } else if (kind === "club") {
-    [[0, -.32], [-.3, .05], [.3, .05]].forEach(([cx, cy]) => { g.moveTo(cx + .24, cy); g.arc(cx, cy, .24, 0, Math.PI * 2); });
-    g.moveTo(-.08, .05); g.lineTo(-.2, .55); g.lineTo(.2, .55); g.lineTo(.08, .05);
-  } else if (kind === "spade") {
-    g.moveTo(0, -.55); g.bezierCurveTo(.9, .05, .45, .7, 0, .2); g.bezierCurveTo(-.45, .7, -.9, .05, 0, -.55);
-    g.moveTo(-.08, .15); g.lineTo(-.2, .58); g.lineTo(.2, .58); g.lineTo(.08, .15);
-  } else if (kind === "v") {
-    g.moveTo(-.5, -.45); g.lineTo(-.28, -.45); g.lineTo(0, .28); g.lineTo(.28, -.45); g.lineTo(.5, -.45); g.lineTo(0, .55); g.closePath();
-  }
-  g.fill(); g.restore();
-}
 
-function labelTexture(label) {
+function labelTexture(segs) {
   const S = 2048, c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d");
   const k = S / 2 / R2;                                // world → px
   const P = (a, r) => [S / 2 + Math.cos(a) * r * k, S / 2 - Math.sin(a) * r * k];
-  const kinds = ["v", "spade", "heart", "diamond", "club"];
   for (let i = 0; i < N; i++) {
+    const sg = segs[i % segs.length];
     const a = (i + .5) / N * Math.PI * 2;
-    const [x, y] = P(a, (R1 + R2) / 2 + .08);
+    const [x, y] = P(a, (R1 + R2) / 2 + .06);
     g.save(); g.translate(x, y); g.rotate(-a + Math.PI / 2);
-    if (i === BONUS) {
+    g.textAlign = "center"; g.textBaseline = "middle";
+    if (sg.prize) {
       const gr = g.createLinearGradient(0, -90, 0, 90); gr.addColorStop(0, "#2a1704"); gr.addColorStop(1, "#000");
-      g.fillStyle = gr; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "900 104px 'Arial Black', Arial, sans-serif"; g.fillText(label, 0, -20);
-      g.font = "800 46px Arial, sans-serif"; g.fillText("BONO", 0, 64);
-    } else {
-      g.fillStyle = i % 3 === 0 ? "#f4d58f" : "#e9c27a"; g.globalAlpha = .92;
-      suitPath(g, kinds[i % kinds.length], 0, 0, 120);
-    }
+      g.fillStyle = gr;
+    } else g.fillStyle = i % 3 === 0 ? "#f4d58f" : "#efd08a";
+    // valor grande hacia el borde exterior, producto debajo; maxWidth evita desbordes
+    g.font = "900 100px 'Arial Black', Arial, sans-serif"; g.fillText(sg.top, 0, -48, 370);
+    g.font = "800 50px Arial, sans-serif"; g.fillText(sg.bottom, 0, 46, 270);
     g.restore();
   }
   // fine gold engraving circles
@@ -73,7 +55,7 @@ function beamAlpha() {
   return new THREE.CanvasTexture(c);
 }
 
-export function createWheel(container, { label = "US$100", mobile = false } = {}) {
+export function createWheel(container, { segments = [{ top: "US$100", bottom: "GRATIS", prize: true }], mobile = false } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "ww-canvas"; canvas.setAttribute("aria-hidden", "true");
   container.append(canvas);
@@ -125,7 +107,7 @@ export function createWheel(container, { label = "US$100", mobile = false } = {}
     const sh = new THREE.Shape(); sh.absarc(0, 0, R2, a0, a1, false); sh.absarc(0, 0, R1, a1, a0, true);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelSegments: 3, curveSegments: 24 });
     geo.rotateX(-Math.PI / 2);
-    const mat = i === BONUS
+    const mat = segments[i % segments.length].prize
       ? new THREE.MeshPhysicalMaterial({ color: 0xf0c36a, metalness: .85, roughness: .22, clearcoat: 1, clearcoatRoughness: .05 })
       : new THREE.MeshPhysicalMaterial({ color: ENAMEL[i % 3], roughness: .12, clearcoat: 1, clearcoatRoughness: .04, sheen: .3 });
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; spinner.add(m);
@@ -140,7 +122,7 @@ export function createWheel(container, { label = "US$100", mobile = false } = {}
   const inner = new THREE.Mesh(new THREE.TorusGeometry(R1 - .03, .05, 20, 120), gold); inner.rotation.x = Math.PI / 2; inner.position.y = .1; spinner.add(inner);
   // engraved labels
   const ring = new THREE.RingGeometry(R1, R2, 128, 1); ring.rotateX(-Math.PI / 2);
-  const labels = new THREE.Mesh(ring, new THREE.MeshStandardMaterial({ map: labelTexture(label), transparent: true, roughness: .35, metalness: .6, depthWrite: false }));
+  const labels = new THREE.Mesh(ring, new THREE.MeshStandardMaterial({ map: labelTexture(segments), transparent: true, roughness: .35, metalness: .6, depthWrite: false }));
   labels.position.y = .125; spinner.add(labels);
 
   // hub: gold dome + V emblem + glass
@@ -230,7 +212,7 @@ export function createWheel(container, { label = "US$100", mobile = false } = {}
   const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   document.addEventListener("visibilitychange", onVis);
 
-  /** Spin and land on the bonus segment (fixed promotion). */
+  /** Spin and ALWAYS land on segment BONUS (US$100 gratis). */
   function spin({ duration = 5.6 } = {}) {
     if (spinning) return Promise.resolve();
     spinning = true;

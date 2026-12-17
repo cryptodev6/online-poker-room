@@ -23,8 +23,8 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,f)=>{a=hex(a);
 const segs=['#038156'].concat(nums.slice(1).map((n,i)=>i%2?'#101119':'#c20927'));
 function planet(t,k=0){
  const lit=smooth((k-.08)/.12),align=smooth((k-.22)/.18),champ=smooth((k-.42)/.13),seg=smooth((k-.58)/.12);
- ctx.clearRect(-400,-400,800,800);ctx.shadowBlur=32+14*champ;ctx.shadowColor=mix('#00e889','#e7c88c',champ);circle(ctx,320,ocean,mix('#52ffab','#f3d79a',champ),3);ctx.shadowBlur=0;
- ctx.save();ctx.globalAlpha=.55;circle(ctx,327,null,mix('#00e889','#e7c88c',champ),6);ctx.restore();
+ ctx.clearRect(-400,-400,800,800);ctx.shadowBlur=32+14*champ;ctx.shadowColor=mix('#b8f467','#e7c88c',champ);circle(ctx,320,ocean,mix('#bdf16e','#f3d79a',champ),3);ctx.shadowBlur=0;
+ ctx.save();ctx.globalAlpha=.55;circle(ctx,327,null,mix('#b8f467','#e7c88c',champ),6);ctx.restore();
  for(const [x,y,r] of points){const z=r*Math.cos(x+t);if(z<0)continue;const s=1.6+1.9*z+lit*.7;ctx.fillStyle=z>.68?mix('#ffd88a','#fff4d2',lit):mix('#b48f4c','#ffd88a',lit);ctx.fillRect(320*r*Math.sin(x+t),-320*y,s,s)}
  if(seg>0){const a=tau/37;ctx.save();ctx.rotate(t*.8);ctx.globalAlpha=seg*.9;for(let i=0;i<37;i++){ctx.beginPath();ctx.arc(0,0,352,-Math.PI/2-a/2,-Math.PI/2+a/2);ctx.arc(0,0,328,-Math.PI/2+a/2,-Math.PI/2-a/2,true);ctx.closePath();ctx.fillStyle=segs[i];ctx.fill();ctx.strokeStyle='#efc778';ctx.lineWidth=1.5;ctx.stroke();ctx.rotate(a)}ctx.restore()}
  for(let j=0;j<7;j++){
@@ -36,24 +36,33 @@ function planet(t,k=0){
 const pairs=all('.pair'),cards=['A♠','K♥','7♦','2♣'].map((s,i)=>{
  const el=document.createElement('div');el.className='play'+(i===1||i===2?' red':'');let corner='<b>'+s[0]+'<br>'+s[1]+'</b>';const faces=['♠','<span class="royal">♛<i>♛</i></span>','<span class="pips">'+'<i>♦</i>'.repeat(7)+'</span>','<span class="two">♣<i>♣</i></span>'];el.innerHTML=corner+faces[i]+corner;pairs[i>>1].append(el);return el
 });
-const scenes=all('#chapters a'),tabs=all('.switch a'),sky=$('#sky'),orbit=$('#orbit'),hero=$('.live-hero'),dir=$('#directorio'),book=$('#libro'),cover=$('.volume'),show=$('#show'),games=$('.games'),space=$('.space'),lobby=$('#lobby');
+const scenes=all('#chapters a'),tabs=all('.switch a'),sky=$('#sky'),orbit=$('#orbit'),hero=$('.live-hero'),dir=$('#directorio'),book=$('#libro'),cover=$('.volume'),show=$('#show'),games=$('.games'),space=$('.space'),lobby=$('#lobby'),kicker=$('#gameKicker'),note=$('#gameNote');
 for(let i=0;i<38;i++){let d=document.createElement('i');const size=1+Math.random()*2;d.style.cssText='top:'+Math.random()*110+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*12+'s;animation-duration:'+(6+Math.random()*9)+'s';$('.dust').append(d)}
 const stacks=['#b51832','#151c34'].map(color=>{const el=document.createElement('div');el.className='stack';el.style.setProperty('--chip',color);show.append(el);return el});
 const set=(e,k,v)=>e.style.setProperty('--'+k,v);
+const fly=[[-260,-150,58,-210,-70],[-120,210,-74,190,95],[210,-190,66,240,80],[300,130,-50,-160,-110]];
 let dirty=true,last=-1,pos=0,old='',frame=0,origin=0;
 function update(){
  const h=sky.offsetHeight,y=orbit.getBoundingClientRect().top;
- pos=clip(-y/(3*h))*3;
+ pos=clip(-y/(4*h))*4;
  const m=motion.matches?0:1,u=motion.matches?Math.round(pos):pos;
  const hall=smooth((u-.12)/.66),bj=smooth((u-1.16)/.65),bac=smooth((u-2.13)/.72);
  const stop=book.getBoundingClientRect().top<h*.48?4:y<h*.48?u>=.54?3:2:(y-h)<h*.48?1:0;
- const game=u<1.49?0:u<2.5?1:2;
+ const game=u<1.49?0:u<2.5?1:u<3.55?2:3;
+ /* 04 · Deportes (Stadium Reveal): sp = progress baccarat→deportes (u 3.2→4; the #baccarat anchor lands at ~3.12).
+    A 0–.2 desmontaje · B .15–.45 entorno · C .35–.75 estadio · D .65–1 balón (sports.js) */
+ const sp=clip((u-3.2)/.8),outA=smooth(sp/.2);
  if(old!==stop+':'+game){
  old=stop+':'+game;
  [scenes,tabs].forEach((row,i)=>row.forEach((el,j)=>j===(i?game:stop)?el.setAttribute('aria-current','location'):el.removeAttribute('aria-current')));
- $('#gameName').textContent=tabs[game].textContent;
- lobby.href=game===1?'/casino/blackjack/':game===2?'/casino/#juegos':'/casino/';
- lobby.textContent=['Explorar casino ↗','Ver blackjack ↗','Ver juegos de casino ↗'][game];
+ const sport=game===3;
+ games.classList.toggle('is-sport',sport);
+ kicker.textContent=sport?'04　/　DEPORTES':'04　/　CASINO ONLINE';
+ if(sport)$('#gameName').innerHTML='Apuestas<br><i>deportivas.</i>';else $('#gameName').textContent=tabs[game].textContent;
+ $('#gameDescription').textContent=['Un juego de azar en el que una bola determina el número ganador.','El objetivo es acercarse a 21 sin pasarse y superar la mano del crupier.','Se comparan dos manos, jugador y banca. Gana la que se acerca más a 9.','Fútbol, tenis, baloncesto y más.'][game];
+ note.hidden=!sport;
+ lobby.href=['/casino/','/casino/blackjack/','/casino/#juegos','/casino/#deportes'][game];
+ lobby.textContent=['Explorar casino ↗','Ver blackjack ↗','Ver juegos de casino ↗','Explorar deportes ↗'][game];
  }
  set(hero,'zoom',1.03+m*clip(scrollY/h)*.52);
  for(const e of [dir,book]){
@@ -65,14 +74,18 @@ function update(){
  for(const e of [space,games])e.inert=+e.style.opacity<.4;
  space.style.transform='translateY('+(-hall*85*m)+'px)';games.style.transform='translateY('+((1-hall)*85*m)+'px)';
  globe.style.opacity=1-hall;globe.style.transform='scale('+(.98+hall*.29+clip(y/h)*m*.7)+')';
- wheel.style.opacity=hall*(1-bj*.88);wheel.style.transform='translateX('+(-78*bj)+'%) rotateX('+(hall*39)+'deg) rotateZ('+(bj*-60)+'deg) scale('+(.81+hall*.19-bj*.22)+')';
- pairs.forEach((e,i)=>{e.style.transform='translateX('+((i?1:-1)*bac*26)+'%) scale('+(1-bac*.3)+')';e.firstChild.style.opacity=bac});
+ wheel.style.opacity=hall*(1-bj*.88)*(1-outA);wheel.style.transform='translateX('+(-78*bj)+'%) rotateX('+(hall*39)+'deg) rotateZ('+(bj*-60)+'deg) scale('+(.81+hall*.19-bj*.22)+')';
+ pairs.forEach((e,i)=>{e.style.transform='translateX('+((i?1:-1)*bac*26)+'%) scale('+(1-bac*.3)+')';e.firstChild.style.opacity=bac*(1-smooth(sp/.12))});
  cards.forEach((e,i)=>{
  const p=smooth((u-(i<2?1.17:2.13)-i%2*.13)/.54),side=i%2?1:-1;
- e.style.opacity=p;e.style.transform='translate('+((1-p)*160+side*30)+'%,'+((1-p)*-70+side*5)+'%) rotateY('+((1-p)*150)+'deg) rotateZ('+(side*(14-bac*7)+(1-p)*40)+'deg)'
+ const o=smooth((sp-[0,.03,.015,.045][i])/.24),f=fly[i];
+ e.style.opacity=p*(1-smooth((o-.55)/.45));e.style.transform='translate3d('+f[0]*o+'%,'+f[1]*o+'%,'+o*260+'px) rotateX('+f[2]*o+'deg) rotateY('+f[3]*o+'deg) translate('+((1-p)*160+side*30)+'%,'+((1-p)*-70+side*5)+'%) rotateY('+((1-p)*150)+'deg) rotateZ('+(side*(14-bac*7)+(1-p)*40+f[4]*o)+'deg)'
  });
  stacks.forEach((el,i)=>{let f=smooth((u-1.53-.12*i)/.37);el.style.opacity=f*(1-bac);el.style.transform='translateY('+((1-f)*200)+'%) rotateX(48deg) rotateZ('+((1-f)*135)+'deg)'});
- set(sky,'sweep',((hall+bj+bac)*220-110-(hall>.99?220:0)-(bj>.99?220:0))+'%');
+ set(sky,'sweep',((hall+bj+bac+sp)*220-110-(hall>.99?220:0)-(bj>.99?220:0)-(bac>.99?220:0))+'%');
+ // Fase B: el paño se vuelve césped, la curva dorada se vuelve línea de luz, el salón se apaga
+ set(sky,'turf',smooth((sp-.12)/.22));set(sky,'lines',smooth((sp-.2)/.25));set(sky,'glow',smooth((sp-.14)/.18)*(1-smooth((sp-.5)/.15)));
+ set(sky,'expand',smooth((sp-.22)/.3));set(sky,'dim',smooth((sp-.18)/.27));set(sky,'sx',smooth((sp-.3)/.22));
  const hExit=clip(scrollY/hero.offsetHeight)*m;
  hero.style.transform='translateY('+(hExit*190)+'px)';
  hero.style.opacity=1-smooth((hExit-.44)/.56);
@@ -80,6 +93,9 @@ function update(){
  dir.style.transform='translateY('+(leaving*h*.33)+'px)';dir.style.opacity=1-smooth(leaving);
  const lastTurn=clip(-sky.getBoundingClientRect().top/h)*m;
  show.style.transform='scale('+(1+lastTurn*1.35)+') rotate('+lastTurn*20+'deg)';
+ set(sky,'exit',sp>0?lastTurn:0);
+ if(window.vossSports)vossSports.set(sp,sp>0?lastTurn:0,y<innerHeight&&y>-orbit.offsetHeight,motion.matches,u);
+ else if(u>2.2)window.vossSportsWant=1;
  origin=y;dirty=false
 }
 cover.onclick=()=>{const open=cover.getAttribute('aria-expanded')!=='true';cover.setAttribute('aria-expanded',open);cover.setAttribute('aria-label',open?'Cerrar el libro':'Abrir el libro')};

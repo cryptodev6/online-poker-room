@@ -35,7 +35,8 @@ window.VOSS_LIVE_DATA = {
   timeZone: "America/Lima",
   cityLabel: "Lima, Perú",
   host: "VOSS Poker",
-  detailsHref: "/private-game/",
+  detailsHref: "https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima.",
+  recurring: { start: "19:00", games: ["PLO4", "PLO5"], facts: [["Formato", "Un solo board"], ["Bomb pot", "Opcional · 1 por ronda"]] },
 
   // In-person inquiry channel. It is the destination the former /private-game/
   // redirect already used (same number as the rest of vosspoker.org).
@@ -45,9 +46,9 @@ window.VOSS_LIVE_DATA = {
   contact: {
     verified: true,
     whatsapp: "573007068986",
-    general: "Hola, conocí el Private Game desde vosspoker.org y quiero saber más sobre la mesa presencial de Voss Room.",
+    general: "Hola, quisiera información sobre ONE BOARD Poker Room en Lima.",
     // {fecha} is replaced with the session date, e.g. "viernes 18 de diciembre".
-    seat: "Hola, quiero consultar disponibilidad para la mesa presencial de VOSS del {fecha} en Lima."
+    seat: "Hola, quisiera información sobre ONE BOARD Poker Room del {fecha} en Lima."
   },
 
   // No future in-person session has been confirmed in the repository.

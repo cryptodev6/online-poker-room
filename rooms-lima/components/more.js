@@ -56,7 +56,7 @@ export function morePage({ hasDemo, roomCount }) {
     <section class="block" aria-labelledby="about-title">
       <h2 class="block__title" id="about-title">Acerca del directorio</h2>
       <p class="prose">El ${esc(config.naming.title)} es un directorio informativo de establecimientos y agendas de póker en Lima. Reúne la programación publicada de mesas de cash, sus modalidades y referencias públicas en un solo lugar, indicando siempre la fuente y el estado de cada dato.</p>
-      <p class="prose prose--muted">El directorio no organiza actividades, no gestiona reservas ni intermedia pagos. Los establecimientos listados son de terceros; la mesa presencial de los viernes de VOSS se publica aparte, en <a href="/private-game/">Mesa privada</a>.</p>
+      <p class="prose prose--muted">El directorio no organiza actividades, no gestiona reservas ni intermedia pagos. Los establecimientos listados son de terceros; para información sobre ONE BOARD Poker Room, se puede contactar al equipo por <a href="https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima." target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
       ${hasDemo ? `<p class="notice notice--demo">${icon("info", { size: 16 })}<span>Esta versión muestra ${roomCount} establecimientos <strong>ficticios</strong> de demostración. Sus nombres, horarios y fotografías no corresponden a lugares reales.</span></p>` : ""}
     </section>
 

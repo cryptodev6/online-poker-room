@@ -46,12 +46,12 @@
   const longDate = (d) => fmt(d, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 
   const detailsAction = () => ({
-    kind: "details",
-    href: DATA.detailsHref || "/private-game/",
+    kind: "inquiry",
+    href: DATA.detailsHref || "https://wa.me/573007068986",
     label: "VER DETALLES",
     barLabel: "VER DETALLES",
     arrow: "→",
-    external: false
+    external: true
   });
 
   /** Resolve the in-person state for a given instant. Pure; exported for QA. */
@@ -64,16 +64,17 @@
 
     const s = candidates[0];
     const host = DATA.host || null;
+    const recurring = DATA.recurring || {};
 
     if (!s) {
       return {
         kind: "none",
         label: "MESA PRIVADA",
         dateLabel: "TODOS LOS VIERNES",
-        time: null,
+        time: recurring.start || null,
         timeLabel: "PÓKER EN VIVO",
-        facts: [["Ciudad","Lima, Perú"],["Organiza","VOSS Poker"]],
-        games: [],
+        facts: recurring.facts || [],
+        games: (recurring.games || []).map(modality => ({modality})),
         session: null,
         action: detailsAction()
       };
@@ -125,7 +126,7 @@
     const brand = brandOf(el);
     if (action.kind === "details" && el.dataset.detailsHref) action.href = el.dataset.detailsHref;
     if (action.kind === "details" && el.dataset.detailsLabel) action.label = up(el.dataset.detailsLabel);
-    const minima = st.games.filter((g) => g.minimum);
+    const minima = brand ? [] : st.games.filter((g) => g.minimum);
     const tags = st.games.length ? st.games.map((g) => g.modality) : [brand ? brand.name : "MESA PRESENCIAL"];
     const label = brand && st.kind === "none" ? "PRÓXIMA SESIÓN" : st.label;
     el.dataset.state = st.kind;
@@ -153,12 +154,12 @@
     const mesa = brand ? brand.line : "MESA PRESENCIAL";
     if (st.kind === "none") {
       return brand
-        ? [["VOSS POKER"], [mesa], ["TODOS LOS VIERNES"], ["LIMA · PERÚ"]]
+        ? [["VOSS POKER"], [mesa], ["VIERNES · 19:00 LIMA"], ["PLO4 + PLO5"], ["NO DOUBLE BOARD"]]
         : [["VOSS POKER"], ["TODOS LOS VIERNES"], ["MESA PRESENCIAL"], ["LIMA · PERÚ"]];
     }
     const items = [["VOSS POKER"], [st.dateLabel.replace(/\.$/, ""), st.time ? `${st.time} LIMA` : "PÓKER EN VIVO"], [mesa]];
     if (st.games.length) items.push([st.games.map((g) => g.modality).join(" + ")]);
-    st.games.filter((g) => g.minimum).forEach((g) => items.push([`MÍN. ${g.modality}`, g.minimum]));
+    st.games.filter((g) => !brand && g.minimum).forEach((g) => items.push([`MÍN. ${g.modality}`, g.minimum]));
     const district = st.facts.find(([k]) => k === "Distrito");
     if (district) items.push([up(district[1])]);
     if (st.kind === "pending") items.push(["LIMA · PERÚ"]);
@@ -193,12 +194,12 @@
   function renderBar(el, st) {
     const action = { ...st.action };
     if (action.kind === "details" && el.dataset.detailsHref) action.href = el.dataset.detailsHref;
-    const minima = st.games.filter((g) => g.minimum);
-    const line1 = st.kind === "none"
-      ? "VIERNES EN LIMA · PÓKER EN VIVO"
-      : [st.dateLabel, st.time ? `${st.time} LIMA` : "PÓKER EN VIVO", minima.length === 1 ? `MÍN. ${minima[0].minimum} ${minima[0].modality}` : ""].filter(Boolean).join(" · ");
     const brand = brandOf(el);
-    const line2 = st.games.length ? st.games.map((g) => g.modality).join(" + ") : (brand ? brand.line : "MESA PRESENCIAL");
+    const minima = brand ? [] : st.games.filter((g) => g.minimum);
+    const line1 = st.kind === "none"
+      ? "VIERNES · 19:00 LIMA"
+      : [st.dateLabel, st.time ? `${st.time} LIMA` : "PÓKER EN VIVO", minima.length === 1 ? `MÍN. ${minima[0].minimum} ${minima[0].modality}` : ""].filter(Boolean).join(" · ");
+    const line2 = (brand ? brand.name + " · " : "") + (st.games.length ? st.games.map((g) => g.modality).join(" + ") : "POKER ROOM");
     el.dataset.state = st.kind;
     el.dataset.actionKind = action.kind;
     el.innerHTML = `

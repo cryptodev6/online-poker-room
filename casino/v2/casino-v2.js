@@ -165,7 +165,7 @@
           <div class="vt__head"><span class="vx-kicker${p.product === "sports" ? " vx-kicker--blue" : ""}"><i></i> CONDICIONES</span>
             <h2>${esc(p.title)}</h2><span class="vt__big">${esc(P.headline(p))}</span></div>
           ${conditionsHTML(p)}
-          <a class="vx-cta ${p.product === "sports" ? "vx-cta--blue" : "vx-cta--gold"}" href="${P.depositHref(p)}"><span class="vx-cta__label">DEPOSITAR DESDE ${P.usd(p.minDeposit)}</span><i aria-hidden="true">↗</i></a>
+          <a class="vx-cta ${p.product === "sports" ? "vx-cta--blue" : "vx-cta--gold"}" href="${P.depositHref(p)}"><span class="vx-cta__label">${p.minDeposit ? (p.product === "poker-live" ? "RECLAMAR DESDE " : "DEPOSITAR DESDE ") + esc(P.amount(p, p.minDeposit)) : "RECLAMAR " + esc(P.headline(p))}</span><i aria-hidden="true">↗</i></a>
           <p class="vt__rg"><span class="vx-18">+18</span> Solo mayores de edad. Juega con responsabilidad: deposita solo lo que puedas permitirte perder y fija tus límites.</p>
         </div>`;
       }
@@ -210,6 +210,38 @@
     }
   }
 
+  /* Segmentos de la rueda: SOLO promociones publicadas en promotions.js
+     (campo "wheel"). El giro SIEMPRE se detiene en el índice 0, el bono de
+     bienvenida del casino, tanto en la rueda 3D como en la 2D de respaldo. */
+  const wheelOffers = P.all.filter((p) => p !== casino && p.wheel);
+  const WHEEL_SEGMENTS = (() => {
+    if (!casino) return [];
+    const base = [{ top: P.headline(casino), bottom: casino.wheel || "BONO", prize: true },
+      ...wheelOffers.map((p) => ({ top: P.headline(p), bottom: p.wheel }))];
+    return Array.from({ length: 12 }, (_, i) => base[i % base.length]);
+  })();
+
+  function drawWheel2D(segs) {
+    const S = 640, c = document.createElement("canvas"); c.width = c.height = S;
+    const x = c.getContext("2d"), n = segs.length, step = Math.PI * 2 / n, R = S / 2 - 14, cols = ["#0d0f10", "#06593a", "#7a0d18"];
+    x.translate(S / 2, S / 2);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * step; // el segmento 0 queda centrado arriba (bajo el puntero)
+      x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a - step / 2, a + step / 2); x.closePath();
+      x.fillStyle = segs[i].prize ? "#f0c36a" : cols[i % 3]; x.fill();
+      x.strokeStyle = "#e7b65a"; x.lineWidth = 4; x.stroke();
+      x.save(); x.rotate(a + Math.PI / 2); x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = segs[i].prize ? "#2a1704" : "#f4d58f";
+      x.font = "900 34px 'Arial Black', Arial, sans-serif"; x.fillText(segs[i].top, 0, -R * .74, 150);
+      x.font = "800 19px Arial, sans-serif"; x.fillText(segs[i].bottom, 0, -R * .58, 120);
+      x.restore();
+    }
+    x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.lineWidth = 12; x.strokeStyle = "#e7b65a"; x.stroke();
+    x.beginPath(); x.arc(0, 0, R * .3, 0, Math.PI * 2); x.fillStyle = "#8c6424"; x.fill();
+    x.fillStyle = "#f4d58f"; x.font = "900 80px 'Arial Black', Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("V", 0, 6);
+    return c;
+  }
+
   function openWheel(auto) {
     if (!casino || $("dialog.vpm--cinematic")) return;
     let wheel = null;
@@ -221,10 +253,11 @@
           <div class="vw__rays" aria-hidden="true"></div>
           <div class="vw__tags"><span>+18</span><span>PROMOCIÓN FIJA</span><span>NO ES UN SORTEO</span></div>
           <h2 class="vw__title">LA RUEDA VOSS</h2>
-          <p class="vw__lead">Gírala y desbloquea tu bono de bienvenida de <b>${esc(head)}</b>. Todas las tiradas terminan en el mismo premio.</p>
+          <p class="vw__lead">Bonos VOSS en ${esc(["casino", ...wheelOffers.map((p) => p.wheel.toLowerCase())].join(", ").replace(/, ([^,]*)$/, " y $1"))}. Todas las tiradas terminan en tu bono de bienvenida de <b>${esc(head)}</b>.</p>
           <div class="vw__stage" aria-hidden="true"><div class="vw__loading">CARGANDO…</div></div>
           <button class="vx-cta vx-cta--gold vx-cta--xl vw__spin" type="button"><span class="vx-cta__label">GIRAR LA RUEDA</span><i aria-hidden="true">◎</i></button>
           <p class="vw__note">Bono sujeto a depósito elegible desde ${P.usd(casino.minDeposit)} hasta ${P.usd(casino.maxDeposit)} y a las condiciones de la promoción.</p>
+          ${wheelOffers.length ? `<p class="vw__others">Condiciones: ${wheelOffers.map((p) => `<button type="button" class="vx-link" data-terms="${esc(p.id)}">${esc(P.headline(p) + " " + p.wheel.toLowerCase())}</button>`).join(" · ")}</p>` : ""}
           <button class="vw__decline" type="button">No, gracias</button>
           <div class="vw__reveal" role="status" aria-live="polite">
             <div class="vw__burst" aria-hidden="true"></div>
@@ -243,13 +276,16 @@
         $(".vw__claim", root).addEventListener("click", () => SS.set("voss-casino-claim", "1"));
 
         const fallback = () => {
-          stage.innerHTML = `<div class="vw__fallback"><img src="${esc(casino.visuals.wheel)}" alt=""></div>`;
-          const img = $("img", stage);
+          stage.innerHTML = `<div class="vw__fallback"></div>`;
+          const img = drawWheel2D(WHEEL_SEGMENTS);
+          img.className = "vw__wheel2d"; $(".vw__fallback", stage).append(img);
           let rot = 0;
           wheel = {
             spin: () => new Promise((res) => {
               if (!motion) return res();
-              rot += 360 * 6 + 15;
+              // vueltas completas + pequeño desvío dentro del segmento 0 → siempre US$100
+              const jitter = (Math.random() - .5) * .45 * (360 / WHEEL_SEGMENTS.length);
+              rot = Math.ceil(rot / 360) * 360 + 360 * 6 + jitter;
               g.to(img, { rotate: rot, duration: 4.2, ease: "power4.out", onComplete: res });
             }),
             dispose() {}
@@ -258,10 +294,10 @@
         const want3D = !reduce && !lowEnd && hasWebGL();
         if (want3D) {
           const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-          new Promise((res) => setTimeout(() => idle(res, { timeout: 1200 }), motion ? 650 : 0)).then(() => import("./wheel3d.js")).then((mod) => new Promise((r) => idle(() => r(mod), { timeout: 1200 }))).then(({ createWheel }) => {
+          new Promise((res) => setTimeout(() => idle(res, { timeout: 1200 }), motion ? 650 : 0)).then(() => import("./wheel3d.js?v=20261216-r4")).then((mod) => new Promise((r) => idle(() => r(mod), { timeout: 1200 }))).then(({ createWheel }) => {
             if (!modal.el) return;
             try {
-              const w = createWheel(stage, { label: head, mobile });
+              const w = createWheel(stage, { segments: WHEEL_SEGMENTS, mobile });
               $(".vw__loading", stage) && $(".vw__loading", stage).remove();
               wheel = w;
               if (motion) g.fromTo(w.canvas, { opacity: 0, scale: .86, rotate: -8 }, { opacity: 1, scale: 1, rotate: 0, duration: 1.2, ease: "expo.out" });

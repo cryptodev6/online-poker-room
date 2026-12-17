@@ -106,3 +106,7 @@ body.home .ob-hero .hero-panel::before{content:"";position:absolute;inset:0;poin
   body.home .ob-hero .hero-panel{transform:none;transition:none}
   body.home .ob-hero .sig-canvas{transition:none}
 }
+
+/* ONE BOARD: the actual table format. */
+body.home .ob-rule{display:inline-block;margin-top:9px;color:var(--ob-champ-hi);font-weight:850;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;letter-spacing:.035em;}
+body.home .ob-hero .panel-facts strong{max-width:63%;}
