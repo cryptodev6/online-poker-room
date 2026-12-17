@@ -49,7 +49,7 @@ const pairs=all('.pair'),cards=['A♠','K♥','7♦','2♣'].map((s,i)=>{
 });
 const scenes=all('#chapters a'),tabs=all('.switch a'),sky=$('#sky'),orbit=$('#orbit'),hero=$('.live-hero'),dir=$('#directorio'),book=$('#libro'),cover=$('.volume'),show=$('#show'),games=$('.games'),space=$('.space'),lobby=$('#lobby'),kicker=$('#gameKicker'),note=$('#gameNote');
 /* polvo dorado: 38 motas en escritorio, 14 en móvil, ninguna en equipos limitados */
-const phoneUI=innerWidth<=940,weakUI=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4);
+const phoneUI=matchMedia('(max-width:940px)').matches,weakUI=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4);
 for(let i=0,n=phoneUI?(weakUI?0:14):38;i<n;i++){let d=document.createElement('i');const size=1+Math.random()*2;d.style.cssText='top:'+Math.random()*110+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*12+'s;animation-duration:'+(6+Math.random()*9)+'s';$('.dust').append(d)}
 const stacks=['#b51832','#151c34'].map(color=>{const el=document.createElement('div');el.className='stack';el.style.setProperty('--chip',color);show.append(el);return el});
 const set=(e,k,v)=>e.style.setProperty('--'+k,v);

@@ -28,7 +28,7 @@ const hero = document.querySelector("body.home .live-hero");
 const stage = hero && hero.querySelector(".sig-stage");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const SEEN = "voss-sig-intro-v61";
-const INIT_TIMEOUT = innerWidth <= 940 ? 12000 : 8000;      // ms of visible time before giving up
+const INIT_TIMEOUT = matchMedia("(max-width: 940px)").matches ? 12000 : 8000;     // ms of visible time before giving up
 const qs = new URLSearchParams(location.search);
 
 /* Device capability → quality tier. Keeps the art direction; only density,

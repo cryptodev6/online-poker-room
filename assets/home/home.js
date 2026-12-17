@@ -50,7 +50,7 @@
     if (header) header.classList.toggle("scrolled", window.scrollY > 30);
   };
   window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
-  onScroll();
+  raf = requestAnimationFrame(onScroll);   // first read in a frame: no forced layout while the page boots
 
   /* ---------- 03 · Mobile bar visibility ----------
      Shown once the card's action has left the viewport (scrolled past it).
@@ -89,7 +89,7 @@
       new IntersectionObserver(([entry]) => { footerVisible = entry.isIntersecting; updateBar(); }).observe(footer);
     }
     window.visualViewport && window.visualViewport.addEventListener("resize", updateBar);
-    updateBar();
+    requestAnimationFrame(updateBar);
   } else if (bar) {
     bar.classList.add("is-visible");
   }
