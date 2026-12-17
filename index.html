@@ -104,8 +104,8 @@
     <script src="/assets/live/voss-live-data.js?v=20261216-r2-1958" defer></script>
     <script src="/assets/live/voss-live.js?v=20261216-r6" defer></script>
     <script src="/assets/home/home.js?v=20261216-r6" defer></script>
-  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=20261217-v6"></script><link rel="stylesheet" href="/assets/extreme/stage.css?v=20261217-v6"><link rel="stylesheet" href="/assets/extreme/artofpoker/aop.css?v=20261217-v6"><link rel="stylesheet" href="/assets/extreme/signature/signature.css?v=20261216-r2-1958"><link rel="stylesheet" href="/assets/extreme/oneboard/oneboard.css?v=20261216-r6">
-<script defer src="/assets/extreme/land.js"></script><script defer src="/assets/extreme/stage.js?v=20261217-v6"></script><script defer src="/assets/extreme/artofpoker/aop.js?v=20261217-v6"></script><script defer src="/assets/extreme/signature/space.js?v=20261216-r6"></script><script type="module" src="/assets/extreme/signature/signature.js?v=20261216-r6"></script></head>
+  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=20261217-v7"></script><link rel="stylesheet" href="/assets/extreme/stage.css?v=20261217-v6"><link rel="stylesheet" href="/assets/extreme/artofpoker/aop.css?v=20261217-v7"><link rel="stylesheet" href="/assets/extreme/signature/signature.css?v=20261216-r2-1958"><link rel="stylesheet" href="/assets/extreme/oneboard/oneboard.css?v=20261216-r6">
+<script defer src="/assets/extreme/land.js"></script><script defer src="/assets/extreme/stage.js?v=20261217-v6"></script><script defer src="/assets/extreme/artofpoker/aop.js?v=20261217-v7"></script><script defer src="/assets/extreme/signature/space.js?v=20261216-r6"></script><script type="module" src="/assets/extreme/signature/signature.js?v=20261216-r6"></script></head>
   <body class="home">
     <div class="vgate" id="vgate" role="status" aria-label="Cargando VOSS Poker">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -195,7 +195,7 @@
           <a href="/rooms-lima" data-event="nav_directory">Directorio</a>
           <a href="/online/" data-event="nav_online">Póker online</a>
           <a href="/mindset" data-event="nav_book">El libro</a>
-          <a href="/coaching/">Coaching</a>
+          <a href="/#coaching-privado">Coaching privado</a>
         </nav>
         <button class="menu-toggle" type="button" id="menuToggle" aria-controls="navLinks" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button>
       </div>
@@ -262,42 +262,45 @@
 <nav class="aop-tabs" aria-label="Escenas de The Art of Poker"><a href="#holdem">Hold’em</a><a href="#omaha">Omaha</a><a href="#matematicas">Matemáticas</a><a href="#mental-game">Mental</a></nav>
 
 <section class="words aop-w" data-scene="1" aria-labelledby="aopHoldem">
-<small>THE ART OF POKER　/　01</small><h2 id="aopHoldem">Texas<br><i>Hold’em.</i></h2>
-<p class="aop-lead">Dos cartas. Millones de decisiones.</p>
-<p class="aop-desc">Información incompleta, probabilidades y decisiones bajo presión. Una combinación que convierte cada mano en un problema diferente.</p>
+<small>THE ART OF POKER — <span class="aop-sign">Alexander Voss</span>　/　01</small><h2 id="aopHoldem">Texas<br><i>Hold’em.</i></h2>
+<p class="aop-lead">¿Cuánto puedes saber con dos cartas?</p>
+<p class="aop-desc">Conoces tu mano. Observas las apuestas. Construyes una hipótesis sobre las cartas de otra persona. Y tienes que decidir antes de comprobar si estabas en lo correcto.</p>
 <button class="aop-cta" type="button" aria-expanded="false" aria-controls="aopFlop" data-aop="flop">Explorar la estrategia ↗</button>
 <div class="aop-panel" id="aopFlop" hidden>
 <p class="aop-panel__k">Flop de ejemplo · <b>Q♠ J♠ 4♦</b></p>
 <p>Con <b>A♠ K♠</b> tienes proyecto de color (9 picas) y de escalera (3 dieces más): <b>12 outs</b>.</p>
 <p class="aop-math">P(completar al river) = 1 − C(35,2) ⁄ C(47,2) = 1 − 595 ⁄ 1081 ≈ <b>45%</b></p>
 <ul class="aop-facts"><li><b>1.326</b><span>manos iniciales posibles</span></li><li><b>19.600</b><span>flops posibles para tu mano</span></li></ul>
-<a class="aop-link" href="/coaching/">Formación con Alexander Voss ↗</a>
+<p class="aop-quote">«Una probabilidad exacta puede responder una pregunta completamente distinta de la que creías estar haciendo.»</p>
+<a class="aop-link" href="/mindset/" data-event="home_holdem_book">Descubre el juego detrás del juego →</a>
 </div>
 </section>
 
 <section class="words aop-w" data-scene="2" aria-labelledby="aopOmaha">
 <small>THE ART OF POKER　/　02</small><h2 id="aopOmaha">Pot Limit<br><i>Omaha.</i></h2>
 <p class="aop-lead">Cinco cartas. Otra dimensión.</p>
-<p class="aop-desc">Diez combinaciones posibles de dos cartas en tu mano. Una complejidad estratégica que transforma la lectura del tablero.</p>
+<p class="aop-desc">Cada carta adicional multiplica las posibilidades. Comprender cuáles importan exige una perspectiva diferente.</p>
 <div class="aop-dock">
 <div class="aop-plo" role="group" aria-label="Modalidad"><button type="button" data-plo="4" aria-pressed="false">PLO4</button><button type="button" data-plo="5" aria-pressed="true">PLO5</button></div>
 <p class="aop-rule"><b class="aop-count">C(5,2) = 10</b> combinaciones. En Omaha juegas <b>exactamente 2</b> cartas de tu mano y <b>3</b> del board.</p>
 <div class="aop-combos" role="group" aria-label="Combinaciones de dos cartas"></div>
 </div>
-<button class="aop-cta" type="button" aria-expanded="false" aria-controls="aopPlo5" data-aop="plo5">Descubrir PLO5 ↗</button>
+<button class="aop-cta" type="button" aria-expanded="false" aria-controls="aopPlo5" data-aop="plo5">Explorar las combinaciones ↗</button>
 <div class="aop-panel" id="aopPlo5" hidden>
 <p class="aop-panel__k">Manos iniciales posibles</p>
 <ul class="aop-facts aop-facts--3"><li><b>1.326</b><span>Hold’em · C(52,2)</span></li><li><b>270.725</b><span>PLO4 · C(52,4)</span></li><li><b>2.598.960</b><span>PLO5 · C(52,5)</span></li></ul>
-<p>Con cinco cartas, una mano que parece fuerte puede no usar las dos cartas que creías. Leer el board empieza por saber qué pares puedes formar.</p>
+<p>En <b class="aop-plo-name">PLO5</b> recibes <span class="aop-plo-word">cinco</span> cartas y puedes formar <b class="aop-plo-pairs">10</b> parejas distintas. Una mano que parece fuerte puede no usar las dos cartas que creías.</p>
 <a class="aop-link" href="https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima." target="_blank" rel="noopener noreferrer">ONE BOARD · PLO4 + PLO5 los viernes ↗</a>
+<p class="aop-quote">«Reconocer posibilidades es relativamente sencillo. Determinar cuáles importan exige criterio.»</p>
+<a class="aop-link" href="/#matematicas" data-event="home_omaha_math">Explorar las matemáticas →</a>
 </div>
 <a class="aop-sub" href="/rooms-lima/" data-event="home_omaha_directory">Salas de póker en Lima →</a>
 </section>
 
 <section class="words aop-w" data-scene="3" aria-labelledby="aopMath">
 <small>THE ART OF POKER　/　03</small><h2 id="aopMath">The<br><i>Mathematics.</i></h2>
-<p class="aop-lead">El azar existe. La matemática también.</p>
-<p class="aop-desc">Aprende a evaluar la calidad de una decisión antes de conocer su resultado.</p>
+<p class="aop-lead">Puedes hacer la cuenta perfecta y tomar la decisión equivocada.</p>
+<p class="aop-desc">El valor esperado depende de las probabilidades que introduces. ¿De dónde salen las tuyas?</p>
 <div class="aop-dock">
 <div class="aop-ev" role="group" aria-labelledby="aopEvLabel">
 <label id="aopEvLabel" for="aopEq">Tu equity estimada <output for="aopEq" class="aop-ev__eq">30%</output></label>
@@ -309,22 +312,25 @@
 <div class="aop-panel" id="aopEvPanel" hidden>
 <ol class="aop-steps"><li>Pozo antes de la apuesta: <b>100</b></li><li>Apuesta rival: <b>50</b> · para pagar: <b>50</b></li><li>Pozo final si pagas: <b>200</b></li><li>Equity mínima: 50 ⁄ 200 = <b>25%</b></li><li>EV = equity × 200 − 50</li></ol>
 <p class="aop-note">Ejemplo simplificado en unidades abstractas: sin rake, sin apuestas posteriores y sin otros jugadores.</p>
+<p class="aop-quote">«Cuando analizo una decisión, lo primero que quiero entender es qué evidencia sostiene tus probabilidades.»<cite>— Alexander Voss</cite></p>
 </div>
-<a class="aop-sub" href="/coaching/" data-event="home_math_coaching">Conocer la formación ↗</a>
+<a class="aop-sub" href="#coaching-privado" data-event="home_math_coaching">Consultar coaching privado →</a>
 </section>
 
 <section class="words aop-w" data-scene="4" aria-labelledby="aopMind">
 <small>THE ART OF POKER　/　04</small><h2 id="aopMind">The<br><i>Mind Game.</i></h2>
-<p class="aop-lead">La decisión más difícil puede ser dejar de jugar.</p>
-<p class="aop-desc">El ego, el miedo y la necesidad de recuperar lo perdido pueden alterar incluso las decisiones de un jugador experimentado. Aprender a reconocerlos también forma parte del juego.</p>
-<a class="aop-cta" href="/mindset/" data-event="home_mind_click">Explorar el mental game ↗</a>
+<p class="aop-lead">¿Cuándo fue la última vez que revisaste una mano que ganaste?</p>
+<p class="aop-desc">Una mala decisión puede producir exactamente el resultado que querías. Y cuando eso ocurre, tienes una razón menos para cuestionarla.</p>
+<a class="aop-cta" href="/mindset/#fragmento" data-event="home_mind_click">Explorar el mental game ↗</a>
 </section>
 
 <section class="words aop-w aop-w--book" data-scene="5" aria-labelledby="aopBook">
-<small>05　/　EL JUEGO DETRÁS DEL JUEGO</small><h2 id="aopBook">Una buena decisión<br><i>puede terminar mal.</i></h2>
+<small>EL JUEGO DETRÁS DEL JUEGO</small><h2 id="aopBook">Una buena decisión<br><i>puede terminar mal.</i></h2>
 <p class="aop-lead">Una mala decisión también puede terminar bien.</p>
-<p class="aop-desc">Aprender a distinguirlas cambia tu relación con el juego.</p>
+<p class="aop-desc">Descubre los mecanismos que influyen en tus decisiones a través de doce capítulos sobre estrategia, varianza, ego, mental game y pensamiento probabilístico.</p>
+<p class="aop-meta">Alexander Voss · 12 capítulos · Edición digital <b>S/77 · US$22</b></p>
 <a class="aop-cta" href="/mindset/" data-event="home_book_click">Descubrir el libro ↗</a>
+<a class="aop-sub" href="/mindset/#fragmento" data-event="home_book_sample">Leer una muestra gratuita →</a>
 </section>
 <figure class="aop-cover" aria-hidden="true"><img src="/mindset/assets/promo/cubierta-cash.webp" width="419" height="464" alt="" loading="lazy" decoding="async"></figure>
 
@@ -333,6 +339,16 @@
 <div id="red"></div><div id="estrategia"></div><div id="holdem"></div><div id="omaha"></div><div id="matematicas"></div><div id="mental-game"></div><div id="libro"></div>
 </div>
 </div>
+<section class="aop-private" id="coaching-privado" aria-labelledby="aopPrivate">
+<div class="aop-private__in">
+<small>VOSS PRIVATE SESSION</small>
+<h2 id="aopPrivate">Una decisión.<br><i>Una hora con Alexander Voss.</i></h2>
+<p class="aop-desc">Analiza tu razonamiento, examina tus supuestos y descubre qué puedes mejorar en tu proceso de decisión.</p>
+<p class="aop-meta">Propuesta de sesión individual de 60 minutos con el autor. <b>Precio piloto: S/350 · US$99</b></p>
+<a class="aop-cta" href="https://wa.me/573007068986?text=Hola%2C%20quisiera%20consultar%20disponibilidad%20y%20condiciones%20de%20una%20sesi%C3%B3n%20privada%20de%2060%20minutos%20con%20Alexander%20Voss%20(VOSS%20Private%20Session)." target="_blank" rel="noopener noreferrer" data-event="home_private_session">Consultar disponibilidad ↗</a>
+<p class="aop-private__note">Confirmamos disponibilidad y condiciones por WhatsApp antes de contratar.</p>
+</div>
+</section>
 <div class="dust" aria-hidden="true"></div>
     </main>
 

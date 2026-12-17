@@ -19,7 +19,7 @@
   const win = (u, a, b, c, d) => smooth((u - a) / (b - a)) * (1 - smooth((u - c) / (d - c)));
   const phone = matchMedia("(max-width: 940px)");
   const qs = new URLSearchParams(location.search);
-  const VERSION = "20261217-v6";
+  const VERSION = "20261217-v7";
 
   /* ---------------- quality tier ---------------- */
   function tier() {
@@ -77,7 +77,6 @@
   $$(".aop-cta[aria-controls]", sky).forEach((b) => b.addEventListener("click", () => {
     const open = b.getAttribute("aria-expanded") !== "true";
     toggle(b, open);
-    if (b.dataset.aop === "plo5" && open && ui.plo !== 5) setPlo(5);
   }));
   addEventListener("keydown", (e) => { if (e.key === "Escape") closePanels(sky); });
 
@@ -99,6 +98,9 @@
       el.setAttribute("aria-pressed", String(ui.combo === k));
     });
     if (count) count.textContent = ui.plo === 5 ? "C(5,2) = 10" : "C(4,2) = 6";
+    $$(".aop-plo-name", sky).forEach((e) => (e.textContent = "PLO" + ui.plo));
+    $$(".aop-plo-word", sky).forEach((e) => (e.textContent = ui.plo === 5 ? "cinco" : "cuatro"));
+    $$(".aop-plo-pairs", sky).forEach((e) => (e.textContent = ui.plo === 5 ? "10" : "6"));
   }
   function setPlo(n) {
     ui.plo = n;

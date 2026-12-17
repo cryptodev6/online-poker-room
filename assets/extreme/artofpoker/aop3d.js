@@ -23,7 +23,7 @@ const outCubic = (t) => 1 - Math.pow(1 - clip(t), 3);
 const outBack = (t) => { t = clip(t); const c = 1.35; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6d2b79f5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // per-scene framing on phones (anchor height as a fraction of the viewport, camera distance factor)
-const PHY = [.67, .595, .645, .69, .69], PHD = [1, 1.14, 1.22, 1.14, .92];
+const PHY = [.67, .595, .645, .69, .765], PHD = [1, 1.14, 1.22, 1.14, 1.1];
 const scn = (arr, u) => { const x = Math.max(0, Math.min(4, u - 1)), i = Math.floor(Math.min(3, x)); return lerp(arr[i], arr[i + 1], smooth(x - i)); };
 const breathe = () => new Promise((r) => (globalThis.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 
