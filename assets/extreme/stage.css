@@ -37,6 +37,8 @@ body.home{--sans:VX,Arial,sans-serif;--display:var(--sans);background:#05090d}
 .radar:after{width:74%;border-style:dashed}.radar:before{width:128%;background:conic-gradient(transparent 80%,#bdf16e41,transparent 100%);animation:spin 8s linear infinite}
 @keyframes spin{to{rotate:360deg}}@keyframes hovering{50%{translate:0 -12px}}
 #orbit{height:500svh;position:relative}
+/* R5: scene photos download only when the scene approaches (stage.js adds .sx-near) */
+#directorio:not(.sx-near) .scenery,#orbit:not(.sx-near) .hall,#libro:not(.sx-near) .scenery{background-image:none!important}
 #orbit>div:where(:not(#sky)){position:absolute;width:1px;height:1px;top:0;scroll-margin-top:-110px}
 #orbit #casino{top:20%}#orbit #blackjack{top:40%}#orbit #baccarat{top:60%}#orbit #deportes{top:80%}
 #sky{position:sticky;top:0;height:100svh;background:radial-gradient(ellipse at 74% 50%,#274a22,#07190f 41%,#050b08 74%)}
@@ -130,3 +132,7 @@ body.home{--sans:VX,Arial,sans-serif;--display:var(--sans);background:#05090d}
 #journey #libro .words .book-description{font:500 clamp(15px,1.15vw,18px)/1.45 VX,Arial,sans-serif;margin:10px 0 22px;max-width:36ch;}
 @media(max-width:940px){#journey .games .game-description,#journey #libro .words .book-description{font-size:13px;line-height:1.35;margin:8px 0 12px;} #journey #libro .words p:not(.book-description){margin-bottom:8px;} }
 @media(max-height:520px){#journey .games .game-description,#journey #libro .words .book-description{display:block;font-size:11px;line-height:1.2;margin:4px 0;}}
+
+/* R5 · móvil: escenas fuera de pantalla en pausa; motas sin box-shadow (sin repintado por fotograma) */
+.sx-idle *,.sx-idle *:before,.sx-idle *:after{animation-play-state:paused!important}
+@media(max-width:940px){.dust i{box-shadow:none;background:radial-gradient(closest-side,#fff1cf,#ffbc57 55%,rgba(255,188,87,0))}}

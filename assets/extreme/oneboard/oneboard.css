@@ -17,7 +17,8 @@ body.home .ob-hero .live-hero__media figcaption{position:absolute;z-index:3;left
 body.home .ob-hero .sig-stage{z-index:1;contain:strict}
 body.home .ob-hero .sig-canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .7s ease}
 body.home .ob-hero .sig-stage.is-live .sig-canvas{opacity:1}
-body.home .ob-hero .sig-stage.is-fallback{background:url(still-1440.webp) 50% 50%/cover no-repeat}
+body.home .ob-hero .sig-stage.is-fallback,body.home .ob-hero .sig-stage.is-preview{background:url(still-1440.webp) 50% 50%/cover no-repeat}
+/* VossSignatureLoader: discreet, inside the scene, only if WebGL takes >300 ms */
 /* legibility veil: dark only where text sits; the centre of the scene stays untouched */
 body.home .ob-hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
   linear-gradient(90deg,rgba(3,5,8,.86) 0%,rgba(3,5,8,.55) 24%,rgba(3,5,8,0) 42%,rgba(3,5,8,0) 66%,rgba(3,5,8,.5) 86%,rgba(3,5,8,.72) 100%),
@@ -74,7 +75,7 @@ body.home .ob-hero .hero-panel::before{content:"";position:absolute;inset:0;poin
   body.home .live-hero.ob-hero{--ob-stage:clamp(420px,60svh,580px);min-height:0;padding:0 0 46px}
   body.home .ob-hero .live-hero__media,
   body.home .ob-hero .sig-stage{inset:var(--ob-head) 0 auto 0;height:var(--ob-stage)}
-  body.home .ob-hero .sig-stage.is-fallback{background-image:url(still-390.webp);background-position:50% 0}
+  body.home .ob-hero .sig-stage.is-fallback,body.home .ob-hero .sig-stage.is-preview{background-image:url(still-390.webp);background-position:50% 0}
   body.home .ob-hero .live-hero__media figcaption{right:14px;bottom:auto;top:calc(var(--ob-stage) - 30px);font-size:8px}
   body.home .ob-hero .live-hero__media{bottom:auto}
   body.home .ob-hero::before{top:var(--ob-head);height:var(--ob-stage);bottom:auto;background:

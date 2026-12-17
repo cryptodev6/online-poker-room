@@ -40,13 +40,15 @@ body.home .felt{overflow:hidden;
 
 /* reflectores: halo + haz volumétrico; se encienden escalonados (--on) */
 .st-rig{will-change:transform}
-.st-rig i{position:absolute;width:0;height:0;opacity:var(--on,0);animation:st-breathe 3.6s ease-in-out var(--d,0s) infinite alternate}
+.st-rig i{position:absolute;width:0;height:0;opacity:var(--on,0)}
+.st-rig i:before,.st-rig b{animation:st-breathe 3.6s ease-in-out var(--d,0s) infinite alternate}
 .st-rig i:before{content:"";position:absolute;left:-7vmin;top:-7vmin;width:14vmin;height:14vmin;border-radius:50%;mix-blend-mode:screen;
   background:radial-gradient(closest-side,#fffdf5 0%,rgba(255,246,224,.85) 10%,rgba(231,200,140,.35) 32%,transparent)}
 .st-rig b{position:absolute;left:-9vmin;top:0;width:18vmin;transform-origin:50% 0;mix-blend-mode:screen;filter:blur(5px);
   background:linear-gradient(rgba(255,246,224,.42),rgba(231,200,140,.13) 45%,rgba(28,136,86,0));
   clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
-@keyframes st-breathe{from{filter:brightness(1)}to{filter:brightness(.82)}}
+@keyframes st-breathe{from{opacity:1}to{opacity:.8}}   /* opacity, not filter: no repaint of the beams every frame */
+#stadium:not(.is-on) *,#stadium:not(.is-on) *:before{animation-play-state:paused!important}
 
 .st-athletes img{position:absolute;width:auto;max-width:none;object-fit:contain;will-change:transform,opacity;opacity:0;
   filter:drop-shadow(0 0 1px rgba(28,136,86,.9)) drop-shadow(-12px 0 30px rgba(28,136,86,.35)) drop-shadow(0 30px 40px #000a)}

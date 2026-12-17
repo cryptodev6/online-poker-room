@@ -9,12 +9,70 @@
   The set reports where the lamp ring is on screen; the bridge uses it.
   Decorative only: the canvas is aria-hidden + pointer-events:none, and any
   failure leaves the still image in place without blocking the page.
-  QA: ?sig-main forces host 2; window.__vossSig.at(ms) / .render() replay the intro.
+  Progressive rendering (R5):
+    a. text, navigation and CTAs paint first (nothing here blocks them);
+    b. a still that matches what the 3D will show first sits in the stage:
+       room-*.webp (frame 0 of the intro) on a first visit, still-*.webp (the
+       final composition) when the intro is skipped;
+    c. WebGL starts once the hero photo is decoded (not on window load);
+    d. phones: VossSignatureLoader, a full-screen gate (index.html, inline) that
+       shows real milestones and lifts on the first 3D frame (or the still);
+       desktop has no loader;
+    e. the canvas fades in only after its first frame is drawn;
+    f. failure or a slow start (INIT_TIMEOUT of visible time) keeps the still.
+  Quality tiers (st.tier): high · mid · low · static — see qualityTier().
+  QA: ?sig-main forces host 2; ?sig-tier=low|mid|high|static forces a tier;
+      window.__vossSig.at(ms) / .render() replay the intro; .timings = init profile.
 */
 const hero = document.querySelector("body.home .live-hero");
 const stage = hero && hero.querySelector(".sig-stage");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const SEEN = "voss-sig-intro-v61";
+const INIT_TIMEOUT = innerWidth <= 940 ? 12000 : 8000;      // ms of visible time before giving up
+const qs = new URLSearchParams(location.search);
+
+/* Device capability → quality tier. Keeps the art direction; only density,
+   shadow resolution, antialiasing and pixel ratio change between tiers.
+     high   desktop with ≥4 cores / ≥4 GB
+     mid    capable phone or tablet
+     low    ≤4 GB or <4 cores (or a 2G/3G-class connection): fewer particles,
+            smaller shadow map, no MSAA, lower render resolution
+     static Save-Data: the still composition, no WebGL download at all */
+function qualityTier() {
+  const forced = qs.get("sig-tier");
+  if (/^(high|mid|low|static)$/.test(forced || "")) return forced;
+  const c = navigator.connection || {};
+  if (c.saveData) return "static";
+  const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 0;
+  const weak = (mem && mem < 4) || (cores && cores < 4) || /(^|-)2g|3g/.test(c.effectiveType || "");
+  if (weak) return "low";
+  return innerWidth <= 940 ? "mid" : "high";
+}
+
+/* The intro is skipped for repeat visits, reduced motion, deep anchors or a
+   restored scroll; decided now, so the right still starts loading at once. */
+let seenBefore = false;
+try { seenBefore = sessionStorage.getItem(SEEN) === "1"; } catch (_) {}
+const skipIntroEarly = reduce.matches || seenBefore || (!!location.hash && location.hash !== "#juego-privado");
+if (stage && skipIntroEarly) stage.classList.add("is-preview");
+
+/* The hero's critical work is over (3D on screen, or the still kept): the
+   scenes below may start their own downloads (stage.js listens). */
+function heroReady() {
+  VossSignatureLoader.done();
+  if (window.__vossHeroReady) return;
+  window.__vossHeroReady = true;
+  dispatchEvent(new Event("voss:hero-ready"));
+}
+
+/* VossSignatureLoader — phones only. The gate itself (markup, styles and an
+   inline controller with its own MIN/MAX timers) lives in index.html so it
+   paints with the first frame; this module only reports real progress. */
+const VossSignatureLoader = {
+  step(p, label, creep) { dispatchEvent(new CustomEvent("voss:gate-step", { detail: { p, label, creep } })); },
+  arm() { this.step(.62, "Repartiendo las cartas", true); },
+  done() { window.__vossGateOpen = true; dispatchEvent(new Event("voss:gate-open")); }
+};
 let lampPx = null; // lamp ring on screen, in stage px: {x, y, r, ry} (from the 3D set)
 
 const clip = (v) => Math.max(0, Math.min(1, v));
@@ -86,7 +144,7 @@ function pageState() {
   return { W: r.width, H: r.height, vw: innerWidth, vh: innerHeight, dpr: devicePixelRatio || 1,
     scrollY, heroH: hero.offsetHeight, stageTop: 0, exitSpan: phone ? r.height * .9 : hero.offsetHeight,
     mem: navigator.deviceMemory || 0, cores: navigator.hardwareConcurrency || 0,
-    reduce: reduce.matches, hidden: document.hidden };
+    reduce: reduce.matches, hidden: document.hidden, tier: qualityTier(), noksc: qs.has("sig-noksc") };
 }
 
 function newCanvas() {
@@ -102,13 +160,13 @@ function newCanvas() {
 function startWorker(canvas, st, skipIntro, api) {
   return new Promise((res) => {
     let worker;
-    try { worker = new Worker(new URL("./set-worker.js", import.meta.url), { type: "module" }); }
+    try { worker = new Worker(new URL("./set-worker.js?v=20261216-r6", import.meta.url), { type: "module" }); }
     catch (_) { res("main"); return; }
     let settled = false;
     const done = (v) => { if (!settled) { settled = true; if (v !== "worker") worker.terminate(); res(v); } };
     worker.onerror = () => done("main");           // e.g. module workers unsupported
     worker.onmessage = ({ data }) => {
-      if (data.type === "live") { stage.classList.add("is-live"); done("worker"); }
+      if (data.type === "live") { api.timings = data.timings; stage.classList.add("is-live"); api.live(); done("worker"); }
       else if (data.type === "lamp") { lampPx = data.lamp; api.onLamp(); }
       else if (data.type === "fallback") done(data.why === "software" ? "still" : "main");
       else if (data.type === "error") { console.warn("[VOSS signature] worker:", data.message); done("still"); }
@@ -130,17 +188,17 @@ function startWorker(canvas, st, skipIntro, api) {
 
 // Host 2: main thread.
 async function startMain(canvas, st, skipIntro, api) {
-  const S = await import("./set.js");
-  const gl = S.gpuContext(canvas);
+  const S = await import("./set.js?v=20261216-r6");
+  const gl = S.gpuContext(canvas, st.tier);
   if (!gl) return "still";
   const [THREE, T] = await Promise.all([import("./vendor/three.module.min.js"), import("./textures.js")]);
-  const set = await S.createSet(THREE, T, canvas, gl, { st, skipIntro, raf: (f) => requestAnimationFrame(f), onLive: () => stage.classList.add("is-live"), onLamp: (l) => { lampPx = l; api.onLamp(); } });
+  const set = await S.createSet(THREE, T, canvas, gl, { st, skipIntro, raf: (f) => requestAnimationFrame(f), onLive: (m) => { api.timings = m; stage.classList.add("is-live"); api.live(); }, onLamp: (l) => { lampPx = l; api.onLamp(); } });
   Object.assign(api, { send: set.kick, resize: set.resize, endIntro: set.endIntro, at: set.at, render: async () => set.render(), stop: set.dispose });
   return "main";
 }
 
 async function boot() {
-  if (!hero || !stage) return;
+  if (!hero || !stage) { VossSignatureLoader.done(); return; }
   const bridge = initBridge();
   let tick = 0;
   const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; bridge(); }); };
@@ -151,6 +209,8 @@ async function boot() {
   // Entered on a deeper anchor (#directorio, #red, #casino…): keep the main
   // thread free for the fragment scroll; build the set when the hero shows.
   const deep = location.hash && location.hash !== "#juego-privado" && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  // the gate only waits for the 3D when the hero is what the visitor sees
+  if (deep || hero.getBoundingClientRect().bottom <= 0) VossSignatureLoader.done();
   if (deep) {
     let userMoved = false;
     const mark = () => { userMoved = true; };
@@ -173,13 +233,16 @@ async function boot() {
   }
 
   // Intro bookkeeping lives here (storage and input are main-thread things).
-  let seen = false;
-  try { seen = sessionStorage.getItem(SEEN) === "1"; } catch (_) {}
-  const skipIntro = reduce.matches || seen || scrollY > 20 || (!!location.hash && location.hash !== "#juego-privado");
+  const skipIntro = skipIntroEarly || scrollY > 20;
+  if (skipIntro) stage.classList.add("is-preview");
   try { sessionStorage.setItem(SEEN, "1"); } catch (_) {}
+  const keepStill = () => { stage.classList.add("is-fallback"); hero.classList.add("is-still"); VossSignatureLoader.done(); heroReady(); };
+  if (pageState().tier === "static") { keepStill(); return; }
 
   const st = { ...pageState(), visible: true, ptx: 0, pty: 0 };
-  const api = { send() {}, resize() {}, endIntro() {}, at() {}, render: async () => {}, stop() {}, onLamp: onScroll };
+  let markLive;
+  const firstFrame = new Promise((r) => { markLive = r; });         // resolves on the first real frame (either host)
+  const api = { send() {}, resize() {}, endIntro() {}, at() {}, render: async () => {}, stop() {}, onLamp: onScroll, live: () => markLive() };
 
   addEventListener("scroll", () => { st.scrollY = scrollY; api.send(); }, { passive: true });
   addEventListener("resize", () => { Object.assign(st, pageState()); api.resize(); }, { passive: true });
@@ -192,29 +255,61 @@ async function boot() {
     hero.addEventListener("pointermove", (e) => { st.ptx = e.clientX / innerWidth - .5; st.pty = e.clientY / innerHeight - .5; api.send(); tilt(); }, { passive: true });
     hero.addEventListener("pointerleave", () => { st.ptx = st.pty = 0; api.send(); tilt(); }, { passive: true });
   }
+  // the phone gate lifts a moment after the first frame: replay the intro from
+  // frame 0 so the visitor sees all of it as the gate opens
+  addEventListener("voss:gate-lifted", () => { if (!skipIntro && !timedOut) api.at(0); }, { once: true });
   // scrolling or keyboard during the intro hands control over at once
   const endIntro = () => api.endIntro();
   addEventListener("wheel", endIntro, { passive: true, once: true });
   addEventListener("touchmove", endIntro, { passive: true, once: true });
   addEventListener("keydown", (e) => { if (["ArrowDown", "PageDown", " ", "End"].includes(e.key)) endIntro(); });
 
-  let canvas = newCanvas(), mode = "main";
-  const forceMain = new URLSearchParams(location.search).has("sig-main");
-  try {
+  let canvas = newCanvas(), mode = "main", timedOut = false;
+  const forceMain = qs.has("sig-main");
+  VossSignatureLoader.arm();
+  // Give up after INIT_TIMEOUT ms of *visible* time (a background tab or a
+  // scrolled-away hero does not render, so it must not count as slow).
+  const timeout = new Promise((res) => {
+    let spent = 0, lastT = performance.now();
+    const iv = setInterval(() => {
+      const t = performance.now();
+      if (!document.hidden && st.visible) spent += t - lastT;
+      lastT = t;
+      if (stage.classList.contains("is-live")) clearInterval(iv);
+      else if (spent > INIT_TIMEOUT) { clearInterval(iv); timedOut = true; res("timeout"); }
+    }, 250);
+  });
+  const init = (async () => {
     if (!forceMain && typeof OffscreenCanvas !== "undefined" && "transferControlToOffscreen" in canvas) {
-      mode = await startWorker(canvas, st, skipIntro, api);
-      if (mode === "main") { canvas.remove(); canvas = newCanvas(); }
+      const m = await startWorker(canvas, st, skipIntro, api);
+      if (m !== "main" || timedOut) return m;
+      canvas.remove(); canvas = newCanvas();
     }
-    if (mode === "main") mode = await startMain(canvas, st, skipIntro, api);
-  } catch (err) {
-    console.warn("[VOSS signature] 3D unavailable, static still kept.", err);
+    return startMain(canvas, st, skipIntro, api);
+  })().catch((err) => { console.warn("[VOSS signature] 3D unavailable, static still kept.", err); return "still"; });
+  // success = a first frame on screen; a host that is merely "ready" is not enough
+  mode = await Promise.race([init.then((m) => (m === "still" ? m : firstFrame.then(() => m))), timeout]);
+  if (mode === "timeout") {
+    console.warn("[VOSS signature] 3D did not start in time, static still kept.");
+    api.stop();
+    init.then((m) => { if (m === "main" || m === "worker") api.stop(); });   // a late start is discarded
     mode = "still";
   }
-  if (mode === "still") { canvas.remove(); stage.classList.add("is-fallback"); hero.classList.add("is-still"); return; }
+  if (mode === "still") { canvas.remove(); stage.classList.remove("is-live"); keepStill(); return; }
+  VossSignatureLoader.done();
+  heroReady();
+  setTimeout(() => stage.classList.remove("is-preview"), 900);           // the canvas now covers it
   addEventListener("pagehide", (e) => { if (!e.persisted) api.stop(); });
-  window.__vossSig = { mode, at: (ms) => api.at(ms), render: () => api.render() };
+  window.__vossSig = { mode, timings: api.timings, at: (ms) => api.at(ms), render: () => api.render() };
 }
 
-// Let the photo and text paint first; then build the set.
-if (document.readyState === "complete") boot();
-else addEventListener("load", boot, { once: true });
+// Let the text and the hero photo paint first; then build the set. The 3D no
+// longer waits for every below-the-fold resource (window "load").
+function whenHeroPainted() {
+  const img = hero && hero.querySelector("picture img, .live-hero__media img");
+  const decoded = img ? (img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); }).then(() => img.decode().catch(() => {}))) : Promise.resolve();
+  const dom = document.readyState === "loading" ? new Promise((r) => addEventListener("DOMContentLoaded", r, { once: true })) : Promise.resolve();
+  const cap = new Promise((r) => setTimeout(r, 2500));                      // never wait forever on the photo
+  return Promise.race([Promise.all([decoded, dom]), cap]).then(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))));
+}
+whenHeroPainted().then(() => { VossSignatureLoader.step(.34, "Encendiendo la mesa"); boot(); });

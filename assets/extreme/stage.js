@@ -4,8 +4,10 @@ const globe=$('#planet'),ctx=globe.getContext('2d'),wheel=$('#wheel'),disc=$('#w
 const nums=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 function circle(c,r,fill,line,width=1){c.beginPath();c.arc(0,0,r,0,tau);if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke()}}
 function gradient(c,r,colors){const g=c.createRadialGradient(0,0,0,0,0,r);colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g}
-w.translate(512,512);
 const gold=['#fff8cb','#b37428','#fce3a2','#603315','#ffcc68','#401701','#ffecac'];
+/* R5: the 1024² roulette is painted when the casino scene approaches, not at page load. */
+let wheelPainted=false;function paintWheel(){if(wheelPainted)return;wheelPainted=true;
+w.translate(512,512);
 circle(w,510,gradient(w,510,gold),'#f1ca73',4);
 circle(w,485,gradient(w,485,['#541300','#8c481c','#33100d','#af592b','#350b02']),'#3e0f06',7);
 for(let r=438;r<484;r+=5)circle(w,r,null,'#f3ab5a44',1.4);
@@ -15,6 +17,7 @@ nums.forEach((n,i)=>{w.beginPath();w.moveTo(0,0);w.arc(0,0,425,-Math.PI/2-a/2,-M
 circle(w,302,gradient(w,302,['#1a0802','#930d16','#440401','#390b01','#9b4718','#230800']),'#271109',12);
 for(let i=0;i<8;i++){w.fillStyle='#eeb65f';w.fillRect(-7,-261,14,127);w.rotate(tau/8)}
 circle(w,154,gradient(w,154,gold),'#ffd89d',4);circle(w,93,'#1b0c08','#fff0a9',5);circle(w,64,gradient(w,64,gold));
+}
 const points=(window.vossLand||[]).map(([x,y])=>[x*rad,Math.sin(y*rad),Math.cos(y*rad)]);
 ctx.translate(400,400);
 const ocean=gradient(ctx,326,['#0b5c3a','#063c25','#032719','#042e1f','#007947']);
@@ -33,11 +36,21 @@ function planet(t,k=0){
   ctx.rotate(.25*(1-align));let angle=(t*5+j)%3.3-2.4;ctx.translate(359*Math.cos(angle),ry*Math.sin(angle));ctx.shadowBlur=14;ctx.shadowColor='#ffd88a';circle(ctx,4,'#fff7ce');ctx.restore()
  }
 }
+/* R5: scenes load their photos (CSS, gated by .sx-near) and canvases only when they come within ~1 screen. */
+/*     Nothing below the hero downloads before the hero is ready (voss:hero-ready from signature.js, 6 s cap), unless the visitor is already looking at that scene. */
+{const heroReady=new Promise(r=>{if(window.__vossHeroReady)return r();addEventListener('voss:hero-ready',r,{once:true});setTimeout(r,6000)});
+const wake=t=>{t.classList.add('sx-near');if(t.id==='orbit'){if(window.requestIdleCallback)requestIdleCallback(paintWheel,{timeout:800});else setTimeout(paintWheel,60)}};
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);const b=e.boundingClientRect;if(b.top<innerHeight&&b.bottom>0)wake(e.target);else heroReady.then(()=>wake(e.target))}),{rootMargin:'100% 0px'});['#directorio','#orbit','#libro'].forEach(q=>{const e=$(q);e&&near.observe(e)})}
+/* las animaciones CSS en bucle de una escena fuera de pantalla quedan en pausa */
+{const idle=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('sx-idle',!e.isIntersecting)),{rootMargin:'20% 0px'});
+['.live-hero','#directorio','#orbit','#libro'].forEach(q=>{const e=$(q);e&&idle.observe(e)})}
 const pairs=all('.pair'),cards=['A♠','K♥','7♦','2♣'].map((s,i)=>{
  const el=document.createElement('div');el.className='play'+(i===1||i===2?' red':'');let corner='<b>'+s[0]+'<br>'+s[1]+'</b>';const faces=['♠','<span class="royal">♛<i>♛</i></span>','<span class="pips">'+'<i>♦</i>'.repeat(7)+'</span>','<span class="two">♣<i>♣</i></span>'];el.innerHTML=corner+faces[i]+corner;pairs[i>>1].append(el);return el
 });
 const scenes=all('#chapters a'),tabs=all('.switch a'),sky=$('#sky'),orbit=$('#orbit'),hero=$('.live-hero'),dir=$('#directorio'),book=$('#libro'),cover=$('.volume'),show=$('#show'),games=$('.games'),space=$('.space'),lobby=$('#lobby'),kicker=$('#gameKicker'),note=$('#gameNote');
-for(let i=0;i<38;i++){let d=document.createElement('i');const size=1+Math.random()*2;d.style.cssText='top:'+Math.random()*110+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*12+'s;animation-duration:'+(6+Math.random()*9)+'s';$('.dust').append(d)}
+/* polvo dorado: 38 motas en escritorio, 14 en móvil, ninguna en equipos limitados */
+const phoneUI=innerWidth<=940,weakUI=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4);
+for(let i=0,n=phoneUI?(weakUI?0:14):38;i<n;i++){let d=document.createElement('i');const size=1+Math.random()*2;d.style.cssText='top:'+Math.random()*110+'%;left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+Math.random()*12+'s;animation-duration:'+(6+Math.random()*9)+'s';$('.dust').append(d)}
 const stacks=['#b51832','#151c34'].map(color=>{const el=document.createElement('div');el.className='stack';el.style.setProperty('--chip',color);show.append(el);return el});
 const set=(e,k,v)=>e.style.setProperty('--'+k,v);
 const fly=[[-260,-150,58,-210,-70],[-120,210,-74,190,95],[210,-190,66,240,80],[300,130,-50,-160,-110]];

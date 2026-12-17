@@ -28,9 +28,9 @@ const lerp = (a, b, f) => a + (b - a) * f;
 // One WebGL2 context, created once and handed to three.js. A real GPU is
 // required: software rasterisers (SwiftShader, llvmpipe, Basic Render) would
 // run the set at a few fps, so those visitors keep the still image.
-export function gpuContext(canvas) {
+export function gpuContext(canvas, tier = "high") {
   try {
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, depth: true, stencil: false, premultipliedAlpha: true,
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: tier !== "low", depth: true, stencil: false, premultipliedAlpha: true,
       preserveDrawingBuffer: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
     if (!gl) { gpuContext.why = "none"; return null; }
     const info = gl.getExtension("WEBGL_debug_renderer_info");
@@ -41,21 +41,28 @@ export function gpuContext(canvas) {
 }
 
 export async function createSet(THREE, T, canvas, gl, host) {
+  const T0 = performance.now(); // QA timings (reported with "live")
   const st = host.st; // live view of the page: size, scroll, pointer, visibility
   const reduce = { get matches() { return !!st.reduce; } };
   const mobile = st.vw <= 940;
-  const lowMem = (st.mem && st.mem < 4) || (st.cores && st.cores < 4);
-  const quality = mobile || lowMem ? .75 : 1;
+  // Quality tiers (signature.js qualityTier): same composition, different density.
+  const tier = st.tier || (mobile ? "mid" : "high");
+  const Q = {
+    high: { quality: 1, shadow: 2048, soft: true, dprCap: 1.75, minDpr: 1 },
+    mid: { quality: .75, shadow: 1024, soft: false, dprCap: 1.5, minDpr: .85 },   // phones: PCF shadows, lower pixel cap (MSAA kept: near free on tile GPUs)
+    low: { quality: .5, shadow: 512, soft: false, dprCap: 1.25, minDpr: .75 }
+  }[tier] || { quality: .75, shadow: 1024, soft: false, dprCap: 1.5, minDpr: .85 };
+  const quality = mobile && tier === "high" ? .75 : Q.quality;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
-  let dpr = Math.min(st.dpr || 1, mobile ? 1.6 : 1.75);
-  const minDpr = mobile ? .85 : 1;
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: tier !== "low" });
+  let dpr = Math.min(st.dpr || 1, Q.dprCap);
+  const minDpr = Q.minDpr;
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.setClearColor(0x04070a, 1);
 
   const breathe = () => new Promise((r) => setTimeout(r, 0)); // split the build into short tasks
@@ -87,7 +94,7 @@ export async function createSet(THREE, T, canvas, gl, host) {
   const hemi = new THREE.HemisphereLight(0x33435e, 0x0b2116, .4); scene.add(hemi);
   const key = new THREE.SpotLight(0xffc88a, 95, 30, .85, .8, 1.6);
   key.position.set(.4, 4.4, -.5); key.target.position.set(0, -1, .6);
-  key.castShadow = true; key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  key.castShadow = true; key.shadow.mapSize.set(Math.min(Q.shadow, mobile ? 1024 : 2048), Math.min(Q.shadow, mobile ? 1024 : 2048));
   key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = 2; key.shadow.camera.far = 14;
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0x8fb4ff, 1.1); rim.position.set(3, 4, -9); scene.add(rim);
@@ -376,9 +383,15 @@ export async function createSet(THREE, T, canvas, gl, host) {
       if (introStart === null) introStart = now;
       const dt = last ? now - last : budget;
       busy = pose(now);
+      const tf = live ? 0 : performance.now();
       renderer.render(scene, camera);
       last = now; dirty = false; frames++;
-      if (!live) { live = true; host.onLive(); }
+      if (!live) {
+        live = true;
+        const info = renderer.info;
+        host.onLive({ build: Math.round(tBuilt - T0), compile: Math.round(tCompiled - tBuilt), compileMaxSlice: Math.round(compileMaxSlice), firstFrame: Math.round(performance.now() - tf), sinceCreate: Math.round(performance.now() - T0),
+          programs: info.programs ? info.programs.length : 0, textures: info.memory.textures, geometries: info.memory.geometries, calls: info.render.calls, triangles: info.render.triangles, dpr, quality, tier, shadow: key.shadow.mapSize.x });
+      }
       // sustained slow frames → lower the pixel ratio (never below minDpr)
       if (frames > 30 && dt > budget * 1.45) slow++; else slow = Math.max(0, slow - 1);
       if (slow > 20 && dpr > minDpr && now - lastDrop > 2000) {
@@ -390,7 +403,32 @@ export async function createSet(THREE, T, canvas, gl, host) {
     else lastPose = 0;
   };
   const kick = () => { dirty = true; if (!raf) raf = host.raf(loop); };
-  try { if (renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (_) {}
+  const tBuilt = performance.now();
+  // Shader programs. With KHR_parallel_shader_compile they build off the
+  // critical path, all at once. A phone without it would link all of them
+  // inside the first frame and stall the whole browser for seconds: there they
+  // go one material at a time, each link forced before the next is queued,
+  // with a yield in between. (QA: ?sig-noksc forces the sliced path.)
+  let compileMaxSlice = 0;
+  try {
+    const ksc = renderer.extensions.has("KHR_parallel_shader_compile") && !st.noksc;
+    if (ksc) await renderer.compileAsync(scene, camera);
+    else if (!mobile) renderer.compile(scene, camera);
+    else {
+      const seen = new Set(), parts = [];
+      scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) { const k = [].concat(o.material).map((m) => m.uuid).join(); if (!seen.has(k)) { seen.add(k); parts.push(o); } } });
+      let linked = (renderer.info.programs || []).length;
+      for (const o of parts) {
+        const t = performance.now();
+        renderer.compile(o, camera, scene);
+        const progs = renderer.info.programs || [];
+        for (; linked < progs.length; linked++) progs[linked].getUniforms();
+        compileMaxSlice = Math.max(compileMaxSlice, performance.now() - t);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+  } catch (_) {}
+  const tCompiled = performance.now();
   kick();
 
   const dispose = () => {

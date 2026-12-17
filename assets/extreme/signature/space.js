@@ -63,7 +63,7 @@
   }
 
   function drawNear() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, innerWidth <= 940 ? 1.5 : 2);   // phones: 6.3 → 3.6 MB
     const w = Math.round(innerWidth * 1.12), h = Math.round(innerHeight * 1.12);
     near.width = w * dpr; near.height = h * dpr;
     const g = near.getContext("2d");
@@ -102,6 +102,11 @@
     drawFar(); drawNear();
   };
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  idle(draw);
+  // R5: the nebula is painted when the online-poker scene approaches
+  const orbit = document.getElementById("orbit");
+  if (orbit && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); idle(draw); } }, { rootMargin: "100% 0px" });
+    io.observe(orbit);
+  } else idle(draw);
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 300); }, { passive: true });
 })();

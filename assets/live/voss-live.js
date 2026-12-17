@@ -174,7 +174,9 @@
     if (sr) sr.textContent = items.map(([a, b]) => (b ? `${a} · ${b}` : a)).join(". ") + ".";
     if (!track) return;
     track.dataset.group = group;
-    fillTrack(track);
+    // measure after the first paint: reading scrollWidth at DOMContentLoaded forced
+    // a full-page layout before anything was on screen (R5 performance pass)
+    requestAnimationFrame(() => requestAnimationFrame(() => fillTrack(track)));
   }
 
   // Repeat the group until each half covers the viewport, then loop seamlessly

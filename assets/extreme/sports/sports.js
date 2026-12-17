@@ -209,6 +209,7 @@
       const was = st.s;
       st.s = s; st.e = e;
       root.style.visibility = s > 0 ? "visible" : "hidden";   // nothing paints until the reveal starts
+      root.classList.toggle("is-on", s > 0 && st.view);        // its CSS loops only run while it is seen
       if (s > 0 || was > 0) kick();
     }
   };
