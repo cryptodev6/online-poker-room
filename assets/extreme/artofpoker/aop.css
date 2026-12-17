@@ -1,0 +1,170 @@
+/* VOSS · THE ART OF POKER (home, chapter 04 + the bridge to the book).
+   One sticky stage (#sky) with five layered states driven by aop.js:
+   --b1…--b5 background weights · --w1…--w5 copy weights · --cover · --aop-x/--aop-y/--aop-book-w (from the 3D). */
+
+/* anchors on the 600svh timeline (u = k ↔ top = k/6) */
+#orbit #estrategia,#orbit #holdem{top:16.6667%}
+#orbit #omaha{top:33.3333%}
+#orbit #matematicas{top:50%}
+#orbit #mental-game{top:66.6667%}
+#orbit #libro{top:83.3333%}
+
+/* ---------- backgrounds: one photo per scene, loaded only near the chapter ---------- */
+#sky .aop-bg,#sky .aop-still{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.aop-bg__l,.aop-still i{position:absolute;inset:-2%;background:center/cover no-repeat;opacity:0;will-change:opacity,transform}
+.aop-bg__l.b1{opacity:var(--b1,0);transform:scale(calc(1.08 - var(--b1,0) * .06))}
+.aop-bg__l.b2{opacity:var(--b2,0);transform:scale(calc(1.12 - var(--b2,0) * .08))}
+.aop-bg__l.b3{opacity:var(--b3,0)}
+.aop-bg__l.b4{opacity:var(--b4,0);transform:scale(calc(1.1 - var(--b4,0) * .06))}
+.aop-bg__l.b5{opacity:var(--b5,0)}
+#orbit.sx-near .aop-bg__l.b1{background-image:linear-gradient(90deg,#020806f2 8%,#02080699 40%,transparent 72%),url(bg-holdem-1600.webp)}
+#orbit.sx-near .aop-bg__l.b2{background-image:linear-gradient(90deg,#070103f0 10%,#07010380 44%,transparent 75%),url(bg-omaha-1600.webp)}
+#orbit.sx-near .aop-bg__l.b3{background-image:linear-gradient(90deg,#010604e6 6%,transparent 55%),url(bg-math-1600.webp)}
+#orbit.sx-near .aop-bg__l.b4{background-image:linear-gradient(90deg,#000201e6 8%,transparent 60%),url(bg-mind-1600.webp)}
+#orbit.sx-near .aop-bg__l.b5{background-image:linear-gradient(90deg,#110902f0,#11090299 45%,transparent 80%),url(/mindset/assets/generated/hero-private-table.webp)}
+.aop-grain{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* shared vignette so every scene keeps the VOSS obsidian frame */
+#sky.aop-on:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 120% 95% at 62% 50%,transparent 55%,#000a 100%)}
+
+/* stills: the LITE / no-WebGL rendering of each protagonist object */
+#sky:not(.aop-static) .aop-still{display:none}
+#sky{--aop-x:70%;--aop-y:52%;--aop-still:calc(min(45vw,80svh) * 1.27)}
+.aop-still i{inset:auto;left:var(--aop-x);top:var(--aop-y);width:var(--aop-still);height:var(--aop-still);translate:-50% -50%;background-size:contain;background-position:center;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
+#sky.aop-static.sx-still .aop-still .s1{background-image:url(still-holdem.webp)}
+#sky.aop-static.sx-still .aop-still .s2{background-image:url(still-omaha.webp)}
+#sky.aop-static.sx-still .aop-still .s3{background-image:url(still-math.webp)}
+#sky.aop-static.sx-still .aop-still .s4{background-image:url(still-mind.webp)}
+.aop-still .s1{opacity:var(--w1,0)}.aop-still .s2{opacity:var(--w2,0)}.aop-still .s3{opacity:var(--w3,0)}.aop-still .s4{opacity:var(--w4,0)}
+
+/* the WebGL layer (created by aop.js): above the photos, below the copy */
+#sky .aop-gl{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
+#sky .aop-gl.is-live{opacity:1}
+
+/* ---------- copy ---------- */
+#journey .aop-w{position:absolute;inset:auto auto auto 0;top:50%;translate:0 calc(-50% + var(--wy,0px));margin-left:7%;width:min(40%,560px);padding:0;
+  opacity:0;visibility:hidden;--accent:#e7c88c}
+#journey .aop-w.is-on{visibility:visible}
+#journey .aop-w h2{font:950 clamp(52px,6.2vw,118px)/.9 VX,sans-serif;letter-spacing:-.065em}
+#journey .aop-w h2 i{font:italic 400 .82em/1 Georgia,serif;letter-spacing:-.045em;text-transform:none;color:var(--accent);margin-top:.06em}
+#journey .aop-w small{color:var(--accent);letter-spacing:.26em}
+#journey .aop-w .aop-lead{font:italic 400 clamp(20px,1.9vw,30px)/1.25 Georgia,serif;margin:22px 0 12px;color:#fff9e9;max-width:24ch}
+#journey .aop-w .aop-desc{font:500 clamp(14px,1.08vw,17px)/1.55 VX,Arial,sans-serif;color:#e8e3d4;margin:0 0 22px;max-width:40ch}
+.aop-w[data-scene="2"]{--accent:#f3b2a2}
+.aop-w[data-scene="3"]{--accent:#e7c88c}
+.aop-w[data-scene="4"]{--accent:#bdf16e}
+.aop-w[data-scene="5"]{--accent:#ecd09a}
+#journey .aop-w--book h2{font:400 clamp(40px,4.6vw,86px)/.98 Georgia,serif;letter-spacing:-.045em;text-transform:none}
+#journey .aop-w--book h2 i{font-size:1em}
+
+/* CTA: same language as the rest of the home (.words > a) */
+.aop-cta{display:inline-flex;align-items:center;gap:.4em;min-height:54px;padding:0 24px;border:0;border-radius:0;cursor:pointer;
+  font:800 13px VX,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#0b0f0c;background:var(--accent);
+  transition:transform .25s,box-shadow .25s}
+.aop-cta:hover{transform:translateY(-3px);box-shadow:0 0 30px color-mix(in srgb,var(--accent) 45%,transparent)}
+.aop-cta[aria-expanded="true"]{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.aop-cta:focus-visible,.aop-w button:focus-visible,.aop-w a:focus-visible,.aop-tabs a:focus-visible{outline:2px solid #fff1c8;outline-offset:3px}
+#journey .words>a.aop-sub{display:inline-flex;min-height:0;background:none;text-transform:none;box-shadow:none;transform:none;margin:16px 0 0 20px;color:#f6ecd6;font:650 13px VX,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;border-bottom:1px solid #f6ecd666;padding:10px 0 4px}
+#journey .words>a.aop-sub:hover{border-color:var(--accent);color:var(--accent)}
+
+/* glass panel opened by a CTA (in-section content, real numbers) */
+.aop-panel{margin:16px 0 0;padding:18px 20px;max-width:440px;background:linear-gradient(140deg,#0b1712e0,#05090ae6);border:1px solid #e7c88c40;
+  box-shadow:0 30px 60px #0009,inset 0 1px #ffffff14;backdrop-filter:blur(10px);font:500 14px/1.5 VX,Arial,sans-serif;color:#efe9da}
+.aop-panel[hidden]{display:none}
+.aop-panel p{margin:0 0 10px!important;font:inherit!important;max-width:none!important;text-shadow:none!important}
+.aop-panel b{color:#fff4d6}
+.aop-panel__k{font:750 11px VX!important;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)!important}
+.aop-math{font-family:Georgia,serif!important;font-style:italic!important;color:#f3e6c4!important}
+.aop-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;padding:0;list-style:none}
+.aop-facts--3{grid-template-columns:repeat(3,1fr)}
+.aop-facts li{padding:10px 12px;border-left:1px solid var(--accent);background:#ffffff08}
+.aop-facts b{display:block;font:400 22px/1.1 Georgia,serif;color:#fff6dd}
+.aop-facts span{display:block;font-size:11px;line-height:1.3;color:#c9c2b1;margin-top:3px}
+.aop-link{display:inline-block;margin-top:4px;color:var(--accent);font:750 12px VX;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:8px 0}
+.aop-steps{margin:0 0 10px;padding-left:20px}.aop-steps li{margin:3px 0}
+.aop-note{font-size:12px!important;color:#b9b3a3!important}
+
+/* Omaha: PLO4 | PLO5 + the two-card combinations */
+.aop-plo{display:inline-flex;padding:3px;border:1px solid #f3b2a255;background:#16040a99;margin:0 0 14px}
+.aop-plo button{min-width:74px;min-height:40px;border:0;background:none;color:#f5e8e4;font:800 12px VX;letter-spacing:.12em;cursor:pointer}
+.aop-plo button[aria-pressed="true"]{background:linear-gradient(135deg,#f3b2a2,#e7c88c);color:#1a0508}
+#journey .aop-rule{font:500 13px/1.45 VX!important;color:#ead9d2!important;margin:0 0 10px!important;max-width:44ch!important}
+.aop-rule b{color:#fff1e8}.aop-count{font-family:Georgia,serif;font-style:italic;color:var(--accent)!important;font-weight:400}
+.aop-combos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;max-width:430px}
+.aop-combos button{min-height:36px;min-width:58px;padding:0 10px;border:1px solid #ffffff2e;background:#0b030699;color:#f6eee9;cursor:pointer;
+  font:600 14px/1 Georgia,serif;letter-spacing:.02em;transition:border-color .2s,background .2s,opacity .3s}
+.aop-combos button .r{color:#ff8a8a}
+.aop-combos button[aria-pressed="true"]{border-color:var(--accent);background:#3a0a14;box-shadow:0 0 18px #f3b2a244}
+.aop-combos button[hidden]{display:none}
+
+/* Mathematics: the EV calculator */
+.aop-ev{max-width:440px;margin:0 0 18px;padding:14px 16px;border:1px solid #e7c88c38;background:linear-gradient(140deg,#06211fcc,#020c0bd9)}
+.aop-ev label{display:flex;justify-content:space-between;align-items:baseline;font:750 11px VX;letter-spacing:.18em;text-transform:uppercase;color:#cfe5dc}
+.aop-ev output{font:400 26px Georgia,serif;letter-spacing:0;color:#fff4d6}
+.aop-ev input{width:100%;margin:12px 0 6px;accent-color:#e7c88c;height:28px;touch-action:pan-y}
+#journey .aop-ev__out{font:italic 400 17px/1.3 Georgia,serif!important;margin:0!important;color:#f1ead8!important}
+.aop-ev__out b{font-style:normal;font-family:VX,Arial,sans-serif;font-weight:800}
+.aop-ev[data-sign="neg"] .aop-ev__out b{color:#ff8f8f}.aop-ev[data-sign="zero"] .aop-ev__out b{color:#e7c88c}.aop-ev[data-sign="pos"] .aop-ev__out b{color:#bdf16e}
+
+/* scene selector (Hold'em · Omaha · Matemáticas · Mental) */
+.aop-tabs{position:absolute;left:7%;bottom:7svh;z-index:3;display:flex;gap:22px;opacity:var(--tabs,0);visibility:hidden}
+#sky.aop-tabs-on .aop-tabs{visibility:visible}
+.aop-tabs a{color:#fff;padding:12px 0;font:650 13px VX;letter-spacing:.04em;text-decoration:none;border-bottom:2px solid #fff3;transition:color .3s,border-color .3s}
+.aop-tabs a[aria-current]{border-color:#ffe09b;color:#ffe09b}
+
+/* the original cover, landing on the golden silhouette drawn by the neural network */
+.aop-cover{position:absolute;z-index:1;margin:0;left:var(--aop-x,72%);top:var(--aop-y,53%);width:var(--aop-book-w,min(23vw,41svh));translate:-50% -50%;
+  opacity:var(--cover,0);visibility:hidden;pointer-events:none;transform:scale(calc(.96 + var(--cover,0) * .04));filter:drop-shadow(0 40px 60px #000c)}
+#sky.aop-cover-on .aop-cover{visibility:visible}
+.aop-cover img{display:block;width:100%;height:auto;-webkit-mask:radial-gradient(ellipse 72% 70% at 50% 50%,#000 78%,transparent 100%);mask:radial-gradient(ellipse 72% 70% at 50% 50%,#000 78%,transparent 100%)}
+
+/* ---------- phones: copy on top, protagonist object in the lower half, controls under it ---------- */
+@media(max-width:940px){
+  .aop-tabs{display:none}
+  #journey .aop-w{top:calc(96px + 2svh);translate:none;margin:0;left:6%;right:6%;width:auto}
+  #journey .aop-w h2{font-size:min(12.4vw,7svh)}
+  #journey .aop-w h2 br{display:block}
+  #journey .aop-w h2 i{display:block;margin:0;font-size:.86em}
+  #journey .aop-w small{font-size:9px;margin-bottom:10px}
+  #journey .aop-w .aop-lead{font-size:min(5.2vw,19px);margin:10px 0 6px}
+  #journey .aop-w .aop-desc{font-size:13px;line-height:1.4;margin:0 0 12px;max-width:42ch}
+  .aop-cta{min-height:44px;padding:0 16px;font-size:11px}
+  #journey .words>a.aop-sub{margin:6px 0 0 14px;font-size:12px}
+  #journey .aop-w--book h2{font-size:min(9.4vw,5.4svh)}
+  /* interactive Omaha / EV blocks live at the bottom of the stage, clear of the ONE BOARD bar */
+  #journey .aop-w{bottom:calc(78px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+  #journey .aop-w>*{pointer-events:auto}
+  #journey .aop-w>.aop-dock{margin-top:auto;width:100%;padding-top:10px}
+  #journey .aop-w>.aop-dock{order:9}
+  .aop-combos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;max-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .aop-combos::-webkit-scrollbar{display:none}
+  .aop-combos button{flex:0 0 auto;min-height:40px}
+  .aop-plo{margin:0 0 8px}
+  .aop-ev{margin:0;padding:10px 12px}
+  .aop-ev output{font-size:22px}
+  .aop-ev input{margin:6px 0 2px}
+  #journey .aop-ev__out{font-size:15px!important}
+  .aop-panel{position:fixed;left:4%;right:4%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;max-width:none;max-height:60svh;overflow:auto;margin:0}
+  .aop-tabs{left:0;right:0;bottom:auto;top:calc(62px + 1svh);justify-content:center;gap:16px}
+  .aop-tabs a{font-size:11px;padding:8px 0}
+  #orbit.sx-near .aop-bg__l.b1{background-image:linear-gradient(#020806f5 8%,#020806b0 40%,#0208062e 70%,#020806aa),url(bg-holdem-720.webp)}
+  #orbit.sx-near .aop-bg__l.b2{background-image:linear-gradient(#070103f2 10%,#07010399 42%,transparent 70%,#070103b3),url(bg-omaha-720.webp)}
+  #orbit.sx-near .aop-bg__l.b3{background-image:linear-gradient(#010604e0 10%,transparent 50%),url(bg-math-720.webp)}
+  #orbit.sx-near .aop-bg__l.b4{background-image:linear-gradient(#000201e6 10%,transparent 55%),url(bg-mind-720.webp)}
+  #orbit.sx-near .aop-bg__l.b5{background-image:linear-gradient(#110902f2 10%,#11090299 42%,transparent 70%),url(/mindset/assets/generated/hero-private-table-mobile.webp)}
+  #sky{--aop-x:50%;--aop-y:66%;--aop-still:calc(min(90vw,40svh) * 1.2)}
+  .aop-cover{width:var(--aop-book-w,min(50vw,22.5svh))}
+}
+@media(max-height:700px) and (max-width:940px){
+  #journey .aop-w .aop-desc{display:none}
+  #journey .aop-w h2{font-size:min(11vw,6.4svh)}
+}
+@media(max-height:520px){
+  #journey .aop-w{width:46%;top:96px;translate:none}
+  #journey .aop-w .aop-desc,#journey .words>a.aop-sub{display:none}
+  #journey .aop-w .aop-ev__out,#journey .aop-w .aop-rule,.aop-panel p{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  #sky .aop-gl{transition:none}
+  .aop-bg__l{transform:none!important}
+}

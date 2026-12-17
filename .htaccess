@@ -1,5 +1,19 @@
 RewriteEngine On
 
+# ─────────────────────────────────────────────────────────────────────
+# Feature flag · ENABLE_CASINO = false
+# Casino and sportsbook were retired from the public site (2026-12-17).
+# Their code and assets are NOT deployed: they live in the private archive
+# ../voss-historico/casino-final-20261217/ (see README-RESTAURAR.md there)
+# and in the git branch historico/casino-final.
+# While the flag is off, the former routes answer 410 Gone (no redirect to
+# deposits, affiliates or games). To restore: follow README-RESTAURAR.md and
+# delete the two rules below.
+RewriteRule ^(?:casino|agent)(?:/.*)?$ - [G,L]
+RewriteRule ^assets/extreme/(?:sports/.*|hall\.webp)$ - [G,L]
+# ─────────────────────────────────────────────────────────────────────
+
+
 # ONE BOARD legacy URL: contact directly via WhatsApp.
 RewriteRule ^private-game(?:/index\.html|/)?$ https://wa.me/573007068986 [R=302,L,NE]
 

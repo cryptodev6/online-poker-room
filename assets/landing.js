@@ -168,10 +168,6 @@
     track("bonus_nudge_dismissed");
   });
 
-  bonusNudge?.querySelector(".bonus-nudge__main")?.addEventListener("click", () => {
-    track("sports_bonus_nudge_click", { destination: "/casino/" });
-  });
-
   document.querySelectorAll("[data-wa]").forEach((link) => {
     const purpose = link.dataset.wa;
 

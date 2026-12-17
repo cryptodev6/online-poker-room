@@ -1,7 +1,7 @@
 (()=>{
-const items=[['/','Inicio'],['https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima.','ONE BOARD'],['/rooms-lima/','Directorio'],['/online/','Póker online'],['/casino/','Casino online'],['/mindset/','El libro'],['/coaching/','Coaching']];
+const items=[['/','Inicio'],['https://wa.me/573007068986?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20ONE%20BOARD%20Poker%20Room%20en%20Lima.','ONE BOARD'],['/rooms-lima/','Directorio'],['/online/','Póker online'],['/#estrategia','Estrategia'],['/mindset/','El libro'],['/coaching/','Coaching']];
 const path=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
-const current=path.startsWith('/clubs/')?3:path.startsWith('/agent/')?4:path.startsWith('/coaching-')?6:items.findIndex(([url])=>url==='/'?path==='/':path.startsWith(url));
+const current=path.startsWith('/clubs/')?3:path.startsWith('/coaching-')?6:items.findIndex(([url])=>url==='/'?path==='/':path.startsWith(url));
 const host=document.createElement('voss-navigation');
 document.body.prepend(host);
 const r=host.attachShadow({mode:'open'});

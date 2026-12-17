@@ -12,60 +12,6 @@
     <script defer src="app.js"></script>
 
     <style>
-      /* La selección de depósito es la primera sección. */
-      #casino-deposito {
-        margin-top: 24px;
-      }
-
-      #casino-deposit-title {
-        margin: 14px 0;
-        font-size: clamp(35px, 4.5vw, 54px);
-        line-height: 1.07;
-        letter-spacing: -.055em;
-        color: var(--ink, #f1f2e9);
-      }
-
-      /* US$100: primera opción, con menor protagonismo. */
-      .casino-amounts .casino-amount-100 {
-        grid-column: 1 / -1;
-        min-height: 0;
-        padding: 12px 16px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        background: #07110c;
-        border-color: #ffffff26;
-        box-shadow: none;
-      }
-
-      .casino-amount-100 > span {
-        color: #aeb8ad;
-      }
-
-      .casino-amount-100 strong {
-        margin-left: 6px;
-        font-size: 18px;
-        color: #d4dbd0;
-      }
-
-      .casino-amount-100 > b {
-        color: #aeb8ad;
-      }
-
-      .casino-amounts .casino-amount-100:hover {
-        border-color: #b8c5ac;
-        background: #102017;
-      }
-
-      @media (max-width: 740px) {
-        #casino-deposito {
-          margin-top: 18px;
-        }
-
-        #casino-deposit-title {
-          font-size: 36px;
-        }
-      }
       .poker-heading h1{margin:6px 0 9px;font-size:clamp(29px,3.4vw,42px)}
       .poker-offers{margin-top:24px}
       .poker-minimum{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;border:1px solid #ffffff26;border-radius:5px;background:#09130f;color:#cbd2c9;text-decoration:none;box-shadow:none}
@@ -76,7 +22,7 @@
       .poker-minimum:focus-visible{outline:2px solid #e2cc9c;outline-offset:4px}
       @media(max-width:500px){.poker-minimum{align-items:flex-start;flex-direction:column;gap:12px}}
     </style>
-  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=20261216-r2-1958"></script></head>
+  <link rel="stylesheet" href="/assets/global-nav.css?v=1"><script defer src="/assets/global-nav.js?v=20261217-v6"></script></head>
 
   <body>
     <a class="skip" href="#opciones">
@@ -235,99 +181,6 @@
           </a>
         </div>
       </section>
-
-      <!-- VOSS CASINO: temporalmente desactivado.
-      <section
-        class="casino-offer casino-deposit"
-        id="casino-deposito"
-        aria-labelledby="casino-deposit-title"
-      >
-        <div class="casino-copy">
-          <p class="eyebrow">
-            VOSS CASINO
-            <span class="casino-badge">BONO 100% · PRIMER DEPÓSITO</span>
-          </p>
-
-          <h1 id="casino-deposit-title">
-            Elige el monto<br>
-            <em>de tu depósito.</em>
-          </h1>
-
-          <p>
-            Activa tu bono del <strong>100% para Voss Casino</strong>.
-            Este bono es exclusivo para casino y
-            <strong>no aplica en mesas de póker ni compra de fichas de Voss Room</strong>.
-          </p>
-
-          <div
-            class="casino-amounts"
-            role="group"
-            aria-label="Elige el monto del primer depósito"
-          >
-            <a
-              class="casino-amount casino-amount-100"
-              href="https://link.mercadopago.com.pe/vossroom"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>DEPÓSITO DE <strong>US$100</strong></span>
-              <b aria-hidden="true">↗</b>
-            </a>
-
-            <a
-              class="casino-amount"
-              href="https://mpago.la/2FaGKjo"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>DEPÓSITO</span>
-              <strong>US$500</strong>
-              <small>
-                Activa tu bono 100% de casino*
-                <b aria-hidden="true">↗</b>
-              </small>
-            </a>
-
-            <a
-              class="casino-amount"
-              href="https://mpago.la/1VzeFaN"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>DEPÓSITO</span>
-              <strong>US$1.000</strong>
-              <small>
-                Activa tu bono 100% de casino*
-                <b aria-hidden="true">↗</b>
-              </small>
-            </a>
-          </div>
-
-          <a
-            class="custom-deposit-link"
-            href="https://link.mercadopago.com.pe/vossroom"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ¿OTRO MONTO? INGRESA EL IMPORTE QUE PREFIERAS
-            <span>· MÍNIMO US$100 ↗</span>
-          </a>
-
-          <small class="casino-terms">
-            *Bono de primer depósito para casino, sujeto a elegibilidad,
-            tope y condiciones. Confirma los términos antes de depositar.
-          </small>
-        </div>
-
-        <div class="casino-visual" aria-hidden="true">
-          <span class="casino-chip">V</span>
-          <span class="casino-visual-label">
-            VOSS CASINO<br>
-            <small>YOUR NEXT MOVE</small>
-          </span>
-        </div>
-      </section>
-      -->
 
       <section
         class="crypto-section"
@@ -498,7 +351,6 @@
     <footer class="wrap footer">
       <a href="/">VOSS ROOM ↗</a>
       <p>Solo para mayores de edad · Juega con responsabilidad.</p>
-      <!-- <a href="/casino/">VOSS CASINO ↗</a> -->
     </footer>
 
     <div class="toast" id="copy-status" role="status" aria-live="polite"></div>
